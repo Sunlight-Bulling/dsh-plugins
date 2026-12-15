@@ -1,0 +1,7 @@
+{
+  "version": "0.5.8",
+  "target": "win32-x64",
+  "executable": "dsh-ops-worker.exe",
+  "sha256": "ecf5238e8ddaae24806e35f064161ba49d8d8864a11f644ec92e3641fb37ca6c",
+  "source": "native/Cargo.lock + native/src + native/windows-metadata; original MIT Rust core"
+}

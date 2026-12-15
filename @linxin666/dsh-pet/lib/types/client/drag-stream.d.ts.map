@@ -1,0 +1,1 @@
+{"version":3,"file":"drag-stream.d.ts","sourceRoot":"","sources":["../../../src/client/drag-stream.ts"],"names":[],"mappings":"AACA,MAAM,WAAW,UAAU;IACzB,GAAG,IAAI,OAAO,CAAA;IACd,SAAS,CAAC,QAAQ,EAAE,CAAC,QAAQ,EAAE,OAAO,KAAK,IAAI,GAAG,MAAM,IAAI,CAAA;IAC5D,IAAI,CAAC,QAAQ,EAAE,OAAO,GAAG,IAAI,CAAA;CAC9B;AAED,wBAAgB,gBAAgB,IAAI,UAAU,CAe7C"}

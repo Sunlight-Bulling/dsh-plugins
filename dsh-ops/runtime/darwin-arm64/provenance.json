@@ -1,0 +1,7 @@
+{
+  "version": "0.5.8",
+  "target": "darwin-arm64",
+  "executable": "dsh-ops-worker",
+  "sha256": "cfc1d51d06cbb4e7170d16feebe951c925133de655d7458fdff338704f022bba",
+  "source": "native/Cargo.lock + native/src + native/windows-metadata; original MIT Rust core"
+}

@@ -1,0 +1,45 @@
+import { installVisionRemoteSettingsClient } from './remote-settings-client.js'
+import {
+  installVisionModelPickerControls,
+  installVisionModelPickerPresentation,
+} from './model-picker.js'
+import { installVisionOnboarding } from './onboarding.js'
+import { installVisionDiagnosticsPanel } from './diagnostics-panel.js'
+
+const DEFAULT_INSTALLERS = Object.freeze({
+  remoteSettings: installVisionRemoteSettingsClient,
+  modelPresentation: installVisionModelPickerPresentation,
+  onboarding: installVisionOnboarding,
+  modelControls: installVisionModelPickerControls,
+  diagnosticsPanel: installVisionDiagnosticsPanel,
+})
+
+function installersOf(overrides) {
+  return overrides && typeof overrides === 'object'
+    ? { ...DEFAULT_INSTALLERS, ...overrides }
+    : DEFAULT_INSTALLERS
+}
+
+/** Settings presentation is registered by the package-owned client chunk; this boundary only installs the settings transport. */
+export function installVisionSettingsWebBoundary(ctx, logger, overrides) {
+  const installers = installersOf(overrides)
+  installers.remoteSettings(ctx, logger)
+  return ctx
+}
+
+/**
+ * P3-C web composition boundary.
+ *
+ * These installers intentionally keep the mature client implementations and
+ * their historical order. The architectural change is responsibility
+ * ownership: entry/runtime code calls one Web boundary, while Host-owned
+ * product decisions are exposed through the diagnostics/product-state module.
+ */
+export function installVisionWebIntegration(ctx, options = {}) {
+  const installers = installersOf(options.installers)
+  installers.modelPresentation(ctx)
+  installers.onboarding(ctx)
+  installers.modelControls(ctx)
+  installers.diagnosticsPanel(ctx, options)
+  return ctx
+}

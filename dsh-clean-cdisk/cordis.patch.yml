@@ -1,0 +1,6 @@
+# dsh-clean-cdisk — 一条 loader row，宿主半 + 浏览器半都挂在这条 row 上。
+# 浏览器半由 dsh-client-modules 按「specifier 等于包名」的 row 自动挂载，
+# 所以 row 的 name 必须与 package.json 的 name 完全一致。
+- insert:
+    - id: clean-cdisk
+      name: dsh-clean-cdisk

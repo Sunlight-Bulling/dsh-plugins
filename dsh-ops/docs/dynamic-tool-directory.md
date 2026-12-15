@@ -1,0 +1,245 @@
+# Dynamic tool directory
+
+中文版：[动态工具目录](动态工具目录.md)。
+
+## Native discovery
+
+The discovery controller contributes one OPS-owned, scope-aware prompt section with a one-line
+pointer to the actual visible `ops_discover_tools` entry, not an always-resident directory of
+unloaded capabilities. Search results derive built-in names, search terms and contracts from the
+existing capability catalog, and external entries from registered Native providers. There is no
+additional tool registry. Standard and Cordis initially publish `ops_inspect_local_file`, `ops_glob`
+and `ops_grep`; `ops_read_files` and `ops_result` use discovery when needed.
+
+- **Callable** means a tool schema is currently visible in this agent. Prefer a resident/callable
+  tool if it already handles the task; do not load a duplicate.
+- **Discoverable** means a capability is eligible for selection, not that it is callable or that an
+  execution is authorized. Ask `ops_discover_tools` with task keywords, or use
+  `{"query":"select:ops_read_pdf"}` for an exact built-in name and
+  `{"query":"select:acme_lookup"}` for a provider's exact name.
+- Selection performs no tool action. Newly selected tools appear on the **next model step**; use
+  them only after their schema appears. Arguments and defaults come from that schema, not a hint.
+- A no-match result covers only the current eligible pool. Do not repeat an unchanged query, guess
+  tools/formats, or use another executor to bypass a permission denial.
+
+Queries search the full eligible pool and return bounded results on demand; the prompt no longer
+lists up to 20 unloaded entries on every request. Hints are data, never permissions or instructions.
+Provider-owned prompt sections are not overwritten, and literal braces are not interpolated by OPS.
+
+The pool excludes disallowed built-ins, tools already resident in the current mode, mutating
+built-ins in read-only mode, inactive/uninstalled providers, providers outside the operator's
+allowed list, disabled providers and providers that are unavailable or hidden for this agent.
+Native directory text is absent when its loader is not visible, guidance is disabled, ownership is
+withdrawn, or the assembly is PTC-only. Unloading removes only this controller's tools and text.
+Rendering reads the pool without spawning workers or assembling prompts recursively. Existing
+presentation checks still run at lifecycle/execution boundaries; this is not a process probe.
+
+## Provider visibility is not authorization
+
+`registerNativeCapability()` accepts the backward-compatible optional hook:
+
+```ts
+discoverable?(agent: Agent): boolean
+```
+
+This synchronous hook must be side-effect-free and return exactly the boolean `true` to expose an
+entry. `false`, `undefined`, `null`, `0`, objects, promises (including a resolved `true` or `false`),
+or an exception hide the entry. If an accidental Promise rejects, OPS consumes the rejection and
+still fails closed; asynchronous eligibility is not supported. `available(agent)` describes provider
+readiness; `discoverable(agent)` describes directory/search visibility. Omitting `discoverable`
+preserves existing readiness-based discovery. Use it to hide entries that the current agent should
+not discover. A provider that needs permission-aware visibility must implement this check from its
+own authoritative state; OPS cannot infer execution permissions from descriptions. Changing visibility
+does not itself revoke execution authorization.
+
+Both hooks are read again for lookup, rather than caching a discovery permission. Provider changes
+must use the existing disposer and re-registration lifecycle to notify controllers and invalidate
+publication; reloading gets a new selection token. The execution-only `authorize(exec)` hook is
+**never called to build or search the directory**, and is rechecked with the real execution context
+immediately before every provider action. Directory inclusion cannot grant authority. Providers
+must enforce revocation in `authorize` even when a tool is already loaded.
+
+## Native and PTC are different projections
+
+`src/discovery/catalog.ts` exports the pure `nativeCatalog()` view and `NativeCatalogEntry` type;
+`src/discovery/prompt.ts` exports `renderNativeDirectory()`. Their inputs are already filtered Native
+candidates, and the view never registers or authorizes tools. They are **not** PTC SDK APIs.
+External Native providers must not be advertised as SDK functions. PTC-only agents use their actual
+`ops_load_sdk` contract and typed APIs, not `ops_discover_tools`; the Native directory is suppressed
+for those agents. PTC likewise keeps only a one-line loader pointer. Its loader description lists configured raw
+names (including on-demand `result`), independently of Native providers; selection and commit
+recheck current authority rather than treating that configured list as authorization.
+
+## ops-ptc and the progressive-disclosure switches
+
+A PTC presentation never publishes the Native `ops_discover_tools` entry: that is by design, not a fault.
+Ordinary `ptc` loads typed APIs through `ops_load_sdk`; `ops-ptc` instead exposes the JSON directory
+`ops_discover_tool` and `ops_tool_info`, and the Native directory stays suppressed. The `ops-ptc` directory is
+published only while both `ops-ptc.dynamicTools` and the bundle-level `global.dynamicTools` are on; ordinary
+`ptc` publishes `ops_load_sdk` under the same gate. See the OPS PTC mode section of the
+[configuration reference](configuration-reference.md) for every key.
+
+- Turning `dynamicTools` off removes the directory (`ops-ptc`) or the loader (`ptc`), so no new API can be
+  mounted. The `ops-ptc` resident surface is empty; ordinary `ptc` keeps `ops_inspect_local_file` and any
+  `alwaysLoaded` API visible, and APIs already loaded in this session keep working.
+- `result` is the loader's implicit selection exception (loadable even with `allowedTools: []`), but without a
+  loader there is no entry point. If result references must survive the switch, put `result` in that section's
+  `alwaysLoaded`.
+- **Loaded APIs appear on the next turn.** `ops_load_sdk` only queues names; they are absent from the currently
+  frozen SDK snapshot and become visible only after the owning session commits `step/end` and the next model step
+  re-assembles. Do not call an API you just loaded in the same `run_code` — it always fails; `return` first and
+  call it next turn. Prompt assembly, diagnostic assembly and registry notifications never activate queued names.
+- The switch does not affect Native discovery in `standard`/`cordis`: `discovery.enabled` and each mode's
+  `dynamicTools` are independent publication choices, and a PTC presentation never brings the Native directory
+  back.
+- The `ops-ptc` preset itself is registered at plugin runtime: disabling the `dsh-ops` row removes the preset
+  together with the SDK loader. The default preset is never forced: the detail page's button sets it once, and a
+  preset chosen on the settings page stays the default across restarts, remounts and the row being disabled (see
+  [Presets and the default mode](presets.md)).
+
+## Surface lock: a compact scope shows only what the directory can name
+
+`ops-ptc` treats the catalog as the surface: the model reads one line per tool and pays for a
+schema only after selecting it. That promise holds only if nothing else leaks into the scope — a
+profile with web, search or office plugins otherwise ships every one of those schemas on every
+model step, which is exactly the cost the directory exists to remove. `src/ptc/surface-lock.ts`
+holds the scope to it.
+
+- **Mechanism.** The host offers one restriction per scoped context: `tools.restrict({ deny })`.
+  A step's inherited tools are intersected with every restriction in the scope chain, and
+  `tools.view(scope).restrictableNames` reports the names a restriction can address. The lock
+  installs one `deny` list, recomputes it on each step boundary, whenever a selection changes and
+  whenever the host announces a registry change (`tools/change`), and re-installs it only when the
+  list changed. The registry signal matters: a deny list can only name the tools it can see, so a
+  plugin or MCP server that connects mid-session would otherwise stay visible until the next step.
+  Each install logs the hidden names once, so a tool that disappears is diagnosable instead of
+  silent.
+- **Keep list, deny everything else.** Every restrictable name is hidden unless the row may show
+  it. Four kinds survive: any `ops_` name this package published, `LOCK_ALWAYS_VISIBLE`
+  (`subagent`, `subagent_fork`, `subagent-control` — the compact preset deliberately keeps
+  delegation, #1139), `LOCK_OFFICIAL_TOOLS` (the host's own file tools: `read`, `write`,
+  `edit`, `glob`, `grep`, `read_image`), and the host targets a selection has mounted.
+  Replacing official file tools is a separate row's decision; `ops-ptc` mounts no replacement
+  controller and keeps them as the host defines them.
+- **A third-party plugin needs a catalog entry.** Its tool is another plugin's registration, so it
+  is neither `ops_` nor official: it stays hidden until an entry describes it and the model
+  selects it. A host entry also has to stay true: the addressable name set is snapshotted at attach
+  and re-checked against the pre-restriction registry on every render, so an entry whose tool
+  unregistered stops being listed and selection refuses it instead of promising a schema the next
+  step cannot publish. This is why the preset locks by default — the directory is the only surface, and
+  writing the entry is how a plugin becomes reachable again. A plugin that never gets an entry is
+  invisible by design, not by accident.
+- **What it can lock.** Only inherited names are restrictable. `run_code` is registered in the
+  agent's own layer, so it is exempt, and the lock never names it in `deny`.
+- **Failure degrades.** A host without a usable `restrict`/`view`, a refused filter or a failed
+  view read installs nothing and logs one warning; the row keeps publishing rather than failing
+  activation. Disposing the entry lifts the filter and restores the profile surface.
+
+## Host entries in a version 2 catalog
+
+A version 2 catalog may name a tool another plugin registered instead of one of this package's
+executors:
+
+```json
+{
+  "version": 2,
+  "tools": [
+    { "id": "webctl", "name": "Browser tools", "description": "Fetch and search web pages.", "kind": "host", "target": "webctl_tools" }
+  ]
+}
+```
+
+- `kind: "host"` marks a host entry; a missing `kind` means `executor`. `target` is then required
+  and must be a host tool name — `^[A-Za-z_][A-Za-z0-9_.-]{0,63}$` — and must not be `run_code`
+  (the PTC transport) or start with `ops_` (this package's reserved prefix). `executor` is
+  forbidden on a host entry, as `target` is forbidden on an executor entry.
+- A host entry mounts no definition of its own: selecting it is equivalent to lifting the lock for
+  that name. `ops_discover_tool` lists it like any other entry and a search match carries the target
+  in its `executor` field; the selection records the target in the scope's mounted set and refreshes
+  the lock, so the next model step publishes the host's own schema and execution authority stays
+  with the host. Only the mount list holds the name: until the model selects the entry the target
+  contributes nothing to the keep list, so the lock keeps hiding it while the directory line is the
+  one thing the model can read about it.
+- `ops_tool_info` answers the description the scope actually publishes, read from the live tool
+  registry, and falls back to the catalog line while the name is not registered.
+- Admission is the attach-time snapshot: `knownHosts` holds every name the scope published when the
+  row attached (minus `run_code`). A host target outside that snapshot is neither listed nor
+  selectable, so a catalog cannot invent a name or resurrect a plugin that was uninstalled. The
+  snapshot is taken before the lock hides anything, so a name the lock later covers stays
+  addressable.
+
+## User catalog entries in the prompt (trust policy B)
+
+A user catalog under DSH home is writable by anything that can write that directory. Its entries
+are still listed in the prompt directory, because a capability the model cannot see is one it
+cannot select; three gates keep the line from becoming an instruction channel:
+
+1. **Parse gate.** Every document goes through `parseToolIndex()`. `name` and `description` must be
+   one line of printable text without leading or trailing whitespace — control (`Cc`), format
+   (`Cf`, including zero-width and bidi), line- and paragraph-separator (`Zl`, `Zp`) characters are
+   rejected — with `name` at most 80 and `description` at most 96 characters; an id must match
+   `^[a-z][a-z0-9._-]{0,63}$`. Any violation rejects the whole document; nothing is accepted
+   partially.
+2. **Render gate.** An admitted entry becomes exactly one line, `- <id>: <name> — <description>`,
+   inside `### Available tools`. Nothing else is read from the document: no arguments, no schema,
+   no prompt text, no interpolation. The line is data, and the parse gate is what keeps it from
+   forging a second line or a heading.
+3. **Live-description gate.** `ops_tool_info` reports the description the scope actually publishes
+   — from the host registry for a host entry, from the mounted definition for an executor entry —
+   and only for an entry the current scope admits.
+
+The `ops_` prefix belongs to this package: public names come from `publicToolName()`, a catalog
+cannot address that namespace, and a `kind: "host"` target with the prefix is rejected. User and
+third-party plugins therefore must not name their tools `ops_*`; such a tool can neither be
+catalogued nor reached through the directory. The `source` tag (`ops` for the bundled catalog,
+`user` for the appended file) still records where an entry came from, but it no longer decides
+prompt admission — the parse gate does.
+
+## Catalog wizard
+
+Hand-writing a version 2 catalog is the price of the lock: a profile plugin's tool has no surface
+until an entry describes it. The card on the plugin detail page covers the mechanical part, and only
+that part.
+
+- **What it does.** One dropdown lists the routes the host offers (`provider · model`), one button
+  asks the chosen model for catalog entries, and the accepted entries are written to the row's
+  `toolIndexFile`. The call spends the operator's own provider credentials and quota; nothing runs
+  without the click.
+- **What it may write.** Only `{ id, name, description, kind, target | executor }`, rebuilt field by
+  field from the answer. The grammar is the reader's: `isIndexedToolId`, `isCatalogText` and
+  `isHostToolName` from `src/ptc/tool-index.ts`, so the wizard cannot accept a line the row would
+  then refuse as a whole document. Every refusal keeps its own reason in the card's report; an answer
+  with nothing usable writes nothing.
+- **Where it writes.** `$DSH_HOME/<toolIndexFile>`, resolved and checked exactly like the reader's
+  path (relative, no `..`, inside the home), then written atomically — temporary sibling, rename,
+  and a read-back through `parseToolIndex`. A row with no `toolIndexFile` gets
+  `ops-tools.user.json` written and the row configured to read it, so one click leaves a working
+  row. A row whose configuration cannot be parsed refuses before any model call, because the reader
+  would reject that row too.
+- **What it remembers.** The last route, in `$DSH_HOME/dsh-ops/wizard.json`. The dropdown
+  preselects it; nothing else about the run is stored.
+- **What it refuses.** An id the bundled catalog already uses (the reader rejects a user document
+  that shadows one, so the entry joins the refusal ledger instead of being written), a second run
+  while one is in flight, a parent directory that resolves outside the home through a symlink, and
+  an existing catalog path that is not a regular file. Both follow-up writes are reported in the
+  result: a route that could not be remembered, or a row that still reads the bundled catalog,
+  turns the run into a reported failure even though the document was written. Residual risk, stated
+  rather than hidden: Node offers no `openat`-style write, so a process that swaps a directory for a
+  symlink between the containment check and the rename is not excluded outright. The write
+  re-resolves the directory immediately before the rename to narrow that window, and the trust
+  boundary is the operator's own DSH home — the reader makes the same assumption.
+- **What it never does.** Change the profile's default model, enable a row, or reshape an answer it
+  refused. Refusals are reported, not repaired.
+
+## Focused verification
+
+```console
+npm run build
+node test/run.mjs discovery-catalog
+```
+
+The suite uses real Cordis scopes, system-prompt assembly and tool dispatch, with no native worker
+execution. It checks pre-load loader pointers, next-step activation, no matches, provider visibility and
+readiness, permission downgrade, execution authorization/revocation, two agents, provider reload,
+PTC-only suppression, cancellation, unload and stable repeated assembly. Native execution and the
+full cross-platform release gate remain separate checks.
