@@ -4123,6 +4123,25 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 			}[error.code];
 			return t(key).replace("{0}", error.detail);
 		}
+		/**
+		* The host requirement an installed row may show, and which version it
+		* describes (#1406).
+		*
+		* The scan can only answer for a catalog entry's version — `describeEntry`
+		* sends that version as the hint — while the card's version comes from the
+		* profile. Those disagree the moment a package is installed or updated outside
+		* the market, or updated past the release the daily catalog still lists, and
+		* the row then carries a verdict about a copy the user does not have: a
+		* release that declares `>=0.3.0-0` read as incompatible because the catalog
+		* entry it replaced declared `<0.3.0-0`. The manifest on disk answers for the
+		* version that is actually there, so it wins; the scan stays the answer for a
+		* row with nothing on disk to read.
+		*/
+		function installedRowCompatibility(onDisk, name, scanKey, scan) {
+			const local = onDisk?.[name];
+			if (local !== void 0) return local;
+			return scanKey === null ? void 0 : scan[scanKey];
+		}
 		/** Keep GitHub packages in one repository distinct, independently of their display names. */
 		function hostCompatibilityKey(plugin) {
 			if (typeof plugin.npm === "string" && plugin.npm !== "") return NPM_NAME_RE.test(plugin.npm) ? plugin.npm : null;
@@ -10716,6 +10735,13 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 		*/
 		let cachedInstalled = null;
 		let cachedLocalDescriptions = {};
+		/**
+		* What each installed package's own manifest declares about this host (#1406).
+		* On disk it is the only answer that describes the version the card shows, so
+		* it is cached with the installed list it belongs to — a remount that starts
+		* from an empty map would flash every chip back to "reading".
+		*/
+		let cachedInstalledCompatibility = {};
 		let cachedRepoIdentities = null;
 		let cachedRepoHints = null;
 		const emptyUpdateCheck = {
@@ -10891,6 +10917,10 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 			const setLocalDescriptions = (0, react.useCallback)(cacheState((value) => {
 				cachedLocalDescriptions = value;
 			}, setLocalDescriptionsState), []);
+			const [installedCompatibility, setInstalledCompatibilityState] = (0, react.useState)(() => cachedInstalledCompatibility);
+			const setInstalledCompatibility = (0, react.useCallback)(cacheState((value) => {
+				cachedInstalledCompatibility = value;
+			}, setInstalledCompatibilityState), []);
 			const [repoIdentities, setRepoIdentitiesState] = (0, react.useState)(cachedRepoIdentities ?? {});
 			const setRepoIdentities = (0, react.useCallback)((value) => {
 				cachedRepoIdentities = value;
@@ -11683,7 +11713,6 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 			/** The profile this page is running in, for the manual command's own
 			* `--profile` token (#872). The catalog's is always `web`. */
 			const [profileName, setProfileName] = (0, react.useState)(null);
-			const compatibilityDemandOwner = (0, react.useRef)({});
 			const [catsOpen, setCatsOpen] = (0, react.useState)(false);
 			/** Themes tab: independent from Discover's sort/time state above — a
 			* search or sort choice in one tab has no business resetting the other. */
@@ -11813,6 +11842,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 						installedCheckCommitted = request;
 					}
 					setInstalledState(installed);
+					if (body.installedCompatibility !== null && typeof body.installedCompatibility === "object" && !Array.isArray(body.installedCompatibility)) setInstalledCompatibility(body.installedCompatibility);
 					if (notification !== void 0) {
 						cachedInstalledReady = true;
 						setInstalledReady(true);
@@ -11967,7 +11997,6 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 				collapsedGroups,
 				commentsFor,
 				compatibility,
-				compatibilityDemandOwner,
 				compatibilityNotice,
 				compatibleWithHost,
 				configNamespaceIssues,
@@ -12037,6 +12066,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 				installTimes,
 				installed,
 				installedBundles,
+				installedCompatibility,
 				installedFiles,
 				installedMenuName,
 				installedReadGen,
@@ -13971,9 +14001,22 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 		/**
 		* Market lists and install: the derived Discover/Favorites/Themes lists with pagination, file download and the install flow.
 		*/
+		function useCompatibilityDemand(data, keys) {
+			const compatibilityDemandOwner = (0, react.useRef)({});
+			const compatibilityKeys = keys.join("\0");
+			(0, react.useEffect)(() => {
+				discoveryScan.setDemand(compatibilityDemandOwner.current, data, compatibilityKeys === "" ? [] : compatibilityKeys.split("\0"));
+			}, [data, compatibilityKeys]);
+			(0, react.useEffect)(() => {
+				const owner = compatibilityDemandOwner.current;
+				return () => {
+					discoveryScan.removeDemand(owner);
+				};
+			}, []);
+		}
 		/** derived lists and pagination, download and install. */
 		function useMarketInstall(c) {
-			const { blockedNameSet, blockedNames, cat, catalogPreview, source, compatibilityDemandOwner, compatibleWithHost, data, favSortDir, favSortField, favTimeRange, favoriteUrlSet, favoriteUrls, hostCompatibility, installed, lang, marketGone, nextRecordId, q, qFavorites, qThemes, refreshInstalled, rememberDrainMarker, repoHints, repoIdentities, scrollToTop, setActivationWarnings, setActivations, setBuildsSkipped, setBusyUrl, setCompatibilityNotice, setConfirming, setDoneUrls, setHostIncompatible, setHotNames, setHotUrls, setInstallError, setMigrationConfirm, setOperationsOpen, setRecords, setReplacing, setRollingBack, sortDir, sortField, statusRef, surface, t, tab, themeSortDir, themeSortField, themeTimeRange, timeRange } = c;
+			const { blockedNameSet, blockedNames, cat, catalogPreview, source, compatibleWithHost, data, favSortDir, favSortField, favTimeRange, favoriteUrlSet, favoriteUrls, hostCompatibility, installed, lang, marketGone, nextRecordId, q, qFavorites, qThemes, refreshInstalled, rememberDrainMarker, repoHints, repoIdentities, scrollToTop, setActivationWarnings, setActivations, setBuildsSkipped, setBusyUrl, setCompatibilityNotice, setConfirming, setDoneUrls, setHostIncompatible, setHotNames, setHotUrls, setInstallError, setMigrationConfirm, setOperationsOpen, setRecords, setReplacing, setRollingBack, sortDir, sortField, statusRef, surface, t, tab, themeSortDir, themeSortField, themeTimeRange, timeRange } = c;
 			const discoverCatalog = data ?? catalogPreview;
 			const pluginsAll = (0, react.useMemo)(() => {
 				if (discoverCatalog === null) return [];
@@ -14095,11 +14138,6 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 			const recentPlugins = baseRecent.filter(compatible);
 			const hasRecent = recentPlugins.length > 0;
 			const discoverCandidates = [.../* @__PURE__ */ new Set([...basePage, ...!recentHidden && !recentCollapsed ? baseRecent : []])];
-			const pageHostPackages = [...new Set(discoverCandidates.map(hostCompatibilityKey).filter((key) => key !== null))];
-			const pageVerdicts = discoverCandidates.map(hostVerdict);
-			const loadedHostPackages = pageHostPackages.filter((key) => hostCompatibility[key] !== void 0).length;
-			const hostHiddenCount = pageVerdicts.filter((verdict) => verdict?.status === "incompatible").length;
-			const hostUnavailableCount = pageVerdicts.filter((verdict) => verdict?.basis === "unavailable").length;
 			const themePluginsAll = (0, react.useMemo)(() => data === null ? [] : visiblePlugins(data.plugins, {
 				category: "theme",
 				query: qThemes,
@@ -14194,16 +14232,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 				repoIdentities,
 				repoHints
 			]);
-			const compatibilityKeys = (marketGone ? [] : tab === "discover" ? pageHostPackages : tab === "favorites" ? favoritePagePlugins.map(hostCompatibilityKey).filter((key) => key !== null) : tab === "installed" ? installedHostPackages : []).join("\0");
-			(0, react.useEffect)(() => {
-				discoveryScan.setDemand(compatibilityDemandOwner.current, data, compatibilityKeys === "" ? [] : compatibilityKeys.split("\0"));
-			}, [data, compatibilityKeys]);
-			(0, react.useEffect)(() => {
-				const owner = compatibilityDemandOwner.current;
-				return () => {
-					discoveryScan.removeDemand(owner);
-				};
-			}, []);
+			useCompatibilityDemand(data, marketGone ? [] : tab === "favorites" ? favoritePagePlugins.map(hostCompatibilityKey).filter((key) => key !== null) : tab === "installed" ? installedHostPackages : []);
 			const favoriteStale = (0, react.useMemo)(() => data === null ? [] : staleFavoriteUrls(favoriteUrls, data.plugins), [data, favoriteUrls]);
 			const favoritesAllStale = favoriteUrls.length > 0 && favoriteStale.length === favoriteUrls.length && qFavorites.trim() === "";
 			/** Tab badge counts catalog-visible bookmarks once the registry is loaded. */
@@ -14532,11 +14561,10 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 				goToPage,
 				hasRecent,
 				hideRecent,
-				hostHiddenCount,
-				hostUnavailableCount,
+				compatible,
+				discoverCandidates,
+				hostVerdict,
 				installedBlocked,
-				loadedHostPackages,
-				pageHostPackages,
 				pagePlugins,
 				pageSize,
 				pluginsAll,
@@ -19936,7 +19964,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 		}
 		//#endregion
 		//#region src/client/client-version.ts
-		const CLIENT_VERSION = "1.88.2";
+		const CLIENT_VERSION = "1.88.3";
 		/** Numeric x.y.z comparison; prerelease tags are ignored. null if either is not a version. */
 		function compareMarketVersions(a, b) {
 			const parse = (v) => {
@@ -20751,7 +20779,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 									className: Market_module_css_default.grow,
 									children: [
-										t("staleBanner").replace("{0}", "1.88.2").replace("{1}", version ?? ""),
+										t("staleBanner").replace("{0}", "1.88.3").replace("{1}", version ?? ""),
 										" ",
 										hostCaps.selfReload || restartEnabled && restartReachable && debuggerLatch === null ? null : t(hostCaps.desktop ? "staleDesktopHint" : "staleManualHint"),
 										reloadingSelf === "failed" && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [" ", reloadError !== "" ? reloadError : t(hostCaps.desktop ? "staleDesktopHint" : "staleManualHint")] })
@@ -21129,6 +21157,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 						},
 						onKeyDown: (event) => {
 							if (event.key === "Enter" && !composing.current && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+								if (aiOn && event.repeat) return;
 								if (aiOn) ai.submit(event.currentTarget.value);
 								else commit(event.currentTarget.value);
 							}
@@ -21750,7 +21779,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 			}, []);
 			const submit = (0, react.useCallback)((raw) => {
 				const query = raw.trim();
-				if (query === "") return;
+				if (query === "" || state.phase === "running" && state.query === query) return;
 				const mine = ++seq.current;
 				setState({
 					phase: "running",
@@ -21781,7 +21810,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 						message: error instanceof Error ? error.message : String(error)
 					});
 				});
-			}, []);
+			}, [state]);
 			const toggle = (0, react.useCallback)(() => {
 				setOn((prev) => {
 					const next = !prev;
@@ -22722,12 +22751,12 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 			});
 		}
 		function DiscoverTab({ c }) {
-			const { basePage, bodyRef, cat, catalogPreview, categories, catsExpanded, catsStuck, catsWrapRef, changePageSize, compatibleWithHost, currentPage, data: catalog, discoverMore, discoverSearchReset, goToPage, hasRecent, hideRecent, hostHiddenCount, hostUnavailableCount, hostVersion, lang, loadCatalog, loadError, loadedHostPackages, pageHostPackages, pagePlugins, pageSize, pluginCard, pluginsAll, pluginsUnblocked, q, recentCollapsed, recentHidden, recentPlugins, recentTile, resetDiscoverSearch, setCat, source, setSource, setCatsOpen, setCatsSentinel, setCompatibleWithHost, setQ, setSortDir, setSortField, setStuckExpanded, setTimeRange, showRecent, sortDir, sortField, surface, t, timeRange, toggleRecentCollapsed, totalPages, visibleCats } = c;
+			const { basePage, bodyRef, cat, catalogPreview, categories, catsExpanded, catsStuck, catsWrapRef, changePageSize, compatibleWithHost, currentPage, data: catalog, discoverMore, discoverSearchReset, goToPage, hasRecent, hideRecent, hostCompatibility, hostVerdict, hostVersion, lang, loadCatalog, loadError, pagePlugins, pageSize, pluginCard, pluginsAll, pluginsUnblocked, q, recentCollapsed, recentHidden, recentPlugins, recentTile, resetDiscoverSearch, setCat, source, setSource, setCatsOpen, setCatsSentinel, setCompatibleWithHost, setQ, setSortDir, setSortField, setStuckExpanded, setTimeRange, showRecent, sortDir, sortField, surface, t, timeRange, toggleRecentCollapsed, totalPages, visibleCats } = c;
 			const data = catalog ?? catalogPreview;
 			const recentRowRef = (0, react.useRef)(null);
 			const failedSources = useFailedSources();
 			const aiSearch = useAiSearch(t);
-			const aiPlugins = (0, react.useMemo)(() => {
+			const aiMatches = (0, react.useMemo)(() => {
 				if (aiSearch.picks === null || catalog === null) return null;
 				const byUrl = new Map(catalog.plugins.map((plugin) => [plugin.url, plugin]));
 				return aiSearch.picks.flatMap((pick) => {
@@ -22735,6 +22764,15 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 					return plugin === void 0 ? [] : [plugin];
 				});
 			}, [aiSearch.picks, catalog]);
+			const aiPlugins = aiMatches?.filter((plugin) => !c.blockedPlugins.includes(plugin)) ?? null;
+			const discoverCandidates = aiPlugins ?? c.discoverCandidates;
+			const pageHostPackages = [...new Set(discoverCandidates.map(hostCompatibilityKey).filter((key) => key !== null))];
+			const pageVerdicts = discoverCandidates.map(hostVerdict);
+			const loadedHostPackages = pageHostPackages.filter((key) => hostCompatibility[key] !== void 0).length;
+			const hostHiddenCount = pageVerdicts.filter((verdict) => verdict?.status === "incompatible").length;
+			const hostUnavailableCount = pageVerdicts.filter((verdict) => verdict?.basis === "unavailable").length;
+			useCompatibilityDemand(catalog, pageHostPackages);
+			const visiblePicks = aiPlugins?.filter(c.compatible) ?? null;
 			return data === null || loadError !== null && catalogPreview === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CatalogStatus, { c }) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 				catalogPreview !== null && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: Market_module_css_default.updateCheckNotice,
@@ -22889,11 +22927,11 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 						render: (plugin) => pluginCard(plugin)
 					})
 				}),
-				aiPlugins !== null ? aiPlugins.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyResults, {
-					message: "aiSearchEmpty",
+				visiblePicks !== null ? visiblePicks.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyResults, {
+					message: aiPlugins?.length ? "hostFilterEmpty" : aiMatches?.length ? "blockedFilteredEmpty" : "aiSearchEmpty",
 					t
 				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Masonry, {
-					items: aiPlugins,
+					items: visiblePicks,
 					render: (plugin) => pluginCard(plugin)
 				}) : pagePlugins.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyResults, {
 					message: basePage.length > 0 ? "hostFilterEmpty" : pluginsAll.length > 0 ? "blockedFilteredEmpty" : "empty",
@@ -23129,7 +23167,7 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 		* The Installed tab: list and groups views, update/notes rows, install-task rows and per-plugin menus.
 		*/
 		function InstalledTab({ c }) {
-			const { activations, askRestore, askSourceMigration, assignFor, authoredDescription, batchActions, bootId, busyUrl, cancelCreateGroup, cancelling, canOrganizeByCategory, catalogInstalled, collapsedGroups, creatingGroup, data, deletingGroup, dependencyOnlyNames, doAssign, doCancel, doCreateGroup, doDeleteGroup, doGroupToggle, doOrganizeByCategory, doRemoveMember, doToggle, doUpdate, effectiveDisabledSet, groupMenuFor, groupOrder, groupQuery, groups, hostBusyNames, hostCompatibility, hostVersion, ignoredUpdateSet, installTimes, installedBlurb, installedFiles, installedSearchReset, installedSort, installedThemeNames, installedView, lang, matchesInstalledQuery, newGroupName, noteDraft, notes, notingName, onOffSwitch, openAddPanel, openNotes, openThemePanel, orderedInstalledEntries, organizingByCategory, pendingBackup, progressPct, progressText, qInstalled, removingName, renderInstalledBlockMenu, repoHints, repoIdentities, saveNote, setAddPanel, setAssignFor, setCat, setCollapsedGroups, setConfirming, setCreatingGroup, setDeletingGroup, setGroupMenuFor, setInstalledSort, setInstalledView, setNewGroupName, setNoteDraft, setNotingName, setQ, setQInstalled, setRenamingGroup, setRenamingValue, setShowTheirs, setTab, setWhyOpen, showTheirs, t, toggleCollapsedGroup, toggleUpdateExempt, togglingName, ungroupedNames, unignoreUpdateNotice, updateCheck, updateExemptSet, updatedNames, updates, updatingName, visibleGroupIds, visibleUngrouped, whyOpen } = c;
+			const { activations, askRestore, askSourceMigration, assignFor, authoredDescription, batchActions, bootId, busyUrl, cancelCreateGroup, cancelling, canOrganizeByCategory, catalogInstalled, collapsedGroups, creatingGroup, data, deletingGroup, dependencyOnlyNames, doAssign, doCancel, doCreateGroup, doDeleteGroup, doGroupToggle, doOrganizeByCategory, doRemoveMember, doToggle, doUpdate, effectiveDisabledSet, groupMenuFor, groupOrder, groupQuery, groups, hostBusyNames, hostCompatibility, hostVersion, ignoredUpdateSet, installTimes, installedBlurb, installedCompatibility, installedFiles, installedSearchReset, installedSort, installedThemeNames, installedView, lang, matchesInstalledQuery, newGroupName, noteDraft, notes, notingName, onOffSwitch, openAddPanel, openNotes, openThemePanel, orderedInstalledEntries, organizingByCategory, pendingBackup, progressPct, progressText, qInstalled, removingName, renderInstalledBlockMenu, repoHints, repoIdentities, saveNote, setAddPanel, setAssignFor, setCat, setCollapsedGroups, setConfirming, setCreatingGroup, setDeletingGroup, setGroupMenuFor, setInstalledSort, setInstalledView, setNewGroupName, setNoteDraft, setNotingName, setQ, setQInstalled, setRenamingGroup, setRenamingValue, setShowTheirs, setTab, setWhyOpen, showTheirs, t, toggleCollapsedGroup, toggleUpdateExempt, togglingName, ungroupedNames, unignoreUpdateNotice, updateCheck, updateExemptSet, updatedNames, updates, updatingName, visibleGroupIds, visibleUngrouped, whyOpen } = c;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: Market_module_css_default.installedTopRow,
@@ -23558,10 +23596,11 @@ window.__ModuleLoader__.load({ id: "dshmarket", factory: (require) => {
 							installedOn === null ? "" : `${t("installedAtLabel")} ${installedOn}`
 						].filter(Boolean);
 						const compatibilityKey = entry !== void 0 ? hostCompatibilityKey(entry) : null;
-						const compatibility = compatibilityKey === null ? void 0 : hostCompatibility[compatibilityKey];
-						const hostChip = hostRequirementChip(compatibility, compatibilityKey, t);
+						const onDiskCompatibility = installedCompatibility[name];
+						const compatibility = installedRowCompatibility(installedCompatibility, name, compatibilityKey, hostCompatibility);
+						const hostChip = hostRequirementChip(compatibility, compatibilityKey ?? (onDiskCompatibility === void 0 ? null : name), t);
 						const showIncompat = !localDev && act?.state === "incompatible";
-						const showHostRequirement = !missing && !localDev && !showIncompat && entry !== void 0 && compatibility?.requirement != null;
+						const showHostRequirement = !missing && !localDev && !showIncompat && (entry !== void 0 || onDiskCompatibility !== void 0) && compatibility?.requirement != null;
 						const note = notes[name];
 						const authored = authoredDescription(name, entry);
 						const theirs = showTheirs.includes(name);

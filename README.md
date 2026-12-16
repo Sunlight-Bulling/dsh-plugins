@@ -2,16 +2,18 @@
 
 存放一些我试用过的 DSH 插件，以及对一些插件做的优化
 
-## 已收录插件（2026-12-15，适配 DSH 0.3.0-rc.2）
+## 已收录插件（2026-12-16，适配 DSH 0.3.0-rc.2）
 
-以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配。共收录 **22 个插件**：desktop profile 13 个、web profile 9 个。
+以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配。共收录 **24 个插件**：desktop profile 15 个、web profile 9 个。
 
 > 表格可按列筛选：**适用范围** 说明插件属于哪个 profile 及其清单声明的 DSH / Node 版本约束；**适配/状态** 标注是官方兼容版本还是本地适配。
 
-### 桌面端（desktop profile，13 个）
+### 桌面端（desktop profile，15 个）
 
 | 插件 | 版本 | 适用范围 | 功能说明 | 适配/状态 |
 | --- | --- | --- | --- | --- |
+| `@deepseek-ai/dsh-feishu` | 0.3.0-rc.2 | Desktop；官方包，随 0.3.0-rc.2 | 飞书插件：内置官方 lark-cli 及其技能包，在插件页完成账号连接，覆盖文档与知识库、多维表格、消息与群聊、日历、任务、审批等 | 官方版本 |
+| `@deepseek-ai/dsh-wecom` | 0.3.0-rc.2 | Desktop；官方包，随 0.3.0-rc.2 | 企业微信插件：内置官方 wecom-cli 及其技能，在插件页完成授权，覆盖通讯录、消息、日程与在线会议、待办、邮件、微盘与文档 | 官方版本 |
 | `@deepseek-ai/dsh-subagent-codex` | 0.3.0-rc.2 | Desktop；官方包，随 0.3.0-rc.2 | 基于官方 Codex app-server 协议的一次性 Codex 子代理提供方，用于把任务委派给 Codex | 官方版本 |
 | `@dmh2002/dsh-connect-qoder` | 1.27.1 | Desktop；DSH 0.3.0-rc.1–0.3.x（本地适配后） | 把 Qoder（通义灵码国内版/国际版）接入 DSH 作为模型供应商：PAT 多账号池、每日签到、积分读数与模型管理 | 本地适配：peer 放宽至 `>=0.3.0-rc.1 <0.4.0-0`，移除已删除的 `dsh-client-ui-settings-plugins` 引用 |
 | `@michengai/dsh-archive-manager` | 1.8.3 | Desktop；DSH >=0.2.2-rc.1 <0.4.0-0 | 归档、恢复、收藏和永久删除会话，并诊断损坏的会话日志 | 升级到兼容版本 |
@@ -24,7 +26,7 @@
 | `dsh-mobile-plugin` | 0.5.191 | Desktop；DSH >=0.2.0-0 或 ^0.3.0-0 | DSH 移动端配套（desktop profile 构建）：提供 Mobile API（`/api/mobile/v1`）与中继客户端，让手机 App 连接桌面端 DSH | 插件自身自动更新器升至 0.5.191 |
 | `dsh-ops` | 0.5.8 | Desktop；仅 DSH 0.3.0-alpha.1 / rc.1 / rc.2；Node ^24.22.3 | 原生文件与 PTC 工具（Windows x64、Linux x64、macOS arm64/x64），Windows 可选 Bash 载荷与宿主 PowerShell 集成 | 官方兼容版本（自带多平台二进制运行时，体积较大） |
 | `dsh-windows-mcp` | 0.2.23 | Desktop；Windows；Node >=22 | 通过官方 MCP 客户端桥把 CursorTouch/Windows-MCP 接入 DSH，提供 Windows 桌面自动化：截图、UI 自动化、输入、剪贴板、进程、注册表等 | 升级到兼容版本 |
-| `dshmarket` | 1.88.2 | Desktop；清单未声明版本约束 | DSH 内的可视化插件市场：浏览、搜索、一键安装社区插件 | 官方兼容版本 |
+| `dshmarket` | 1.88.3 | Desktop；清单未声明版本约束 | DSH 内的可视化插件市场：浏览、搜索、一键安装社区插件，支持宿主兼容性提示、分组管理与备份/回滚 | 官方兼容版本（已更新至 1.88.3） |
 
 ### Web 端（web profile，9 个）
 
@@ -47,7 +49,7 @@
   - `@twinsearth/ai-prison-dsh-plugin@2.0.6`：`engines.dsh` 放宽为 `>=0.2.2-0 <0.4.0-0`；`lib/tools.js` 的 `resolveToolCwd` 优先读取 `exec.agent.session`（0.3 Agent 表面），再回退旧 Session store 查找。
   - `dsh-clean-cdisk@1.1.0`：一次性模型复核请求改用 0.3 的 `RequestUserInput` 形状（`{ role, content }`，不带持久化消息的 `id`/`source`），识别 `aborted` 终止原因并保持失败不删除；声明 `engines.dsh: ">=0.3.0-rc.1 <0.4.0-0"`。
   - `dsh-routing-suite@0.1.2`：0.3.0-rc.2 的 Session 已移除 `events`，改为兼容读取 `snapshotEvents()`，避免自动路由静默失效。
-- **升级到官方兼容版本（其余 18 个）**：见上表「适配/状态」列。
+- **升级到官方兼容版本（其余 20 个）**：见上表「适配/状态」列。
 - **说明**
   - `dsh-clean-cdisk` 为本地插件（原以 `link:` 安装），其余为 npm 发布的插件源码；目录名与包名一致（含 `@scope/` 作用域目录），方便按插件定位。
   - Web 端插件仅适用于 `web` profile，不会在 `desktop` profile 中加载；desktop 的 `cordis.patch.yml` 已无相关残留覆盖。
