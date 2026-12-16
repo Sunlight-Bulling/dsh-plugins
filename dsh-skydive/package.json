@@ -1,0 +1,48 @@
+{
+  "name": "dsh-skydive",
+  "version": "0.2.0",
+  "description": "Window-scoped streaming computer use for DeepSeek Harness",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "bench:macos": "bash bench/macos.sh",
+    "bench:online": "bash bench/online/run.sh",
+    "bench:voice": "bash bench/voice/run.sh",
+    "bench:apps": "bash bench/apps/run.sh"
+  },
+  "main": "./src/plugin.js",
+  "exports": {
+    ".": "./src/plugin.js",
+    "./ptc": "./src/ptc.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "src",
+    "SKILL.md",
+    "cordis.patch.yml",
+    "profiles",
+    "locale",
+    "icon.svg",
+    "BENCHMARK.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "icon": "./icon.svg",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "computer-use",
+    "accessibility"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

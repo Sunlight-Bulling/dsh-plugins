@@ -1,0 +1,272 @@
+import { createHash } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
+import { isEnd, limits, parsePlan, shortcut } from './commands.js'
+import { connect } from './connection.js'
+import { describe, locate, postcondition, rebind } from './controls.js'
+import { replaceLines } from './paragraphs.js'
+import { decode } from './stream.js'
+import { formGoal } from './workflow.js'
+import { contains, publicFrame, resolve, satisfies, Surface } from './surface.js'
+
+const now = () => performance.now()
+const modes = ['preview', 'guide', 'background', 'drive']
+const operations = ['status', 'apps', 'windows', 'observe', 'watch', 'act', 'task', 'stop', 'history']
+const options = ['op', 'app', 'windowId', 'mode', 'plan', 'goal', 'until', 'frame', 'query', 'vision', 'screenOnly', 'rounds', 'timeoutMs', 'reuseMs']
+
+export function validate(args) {
+  if (!args || !operations.includes(args.op) || Object.keys(args).some(k => !options.includes(k))) {
+    throw new Error('Invalid operation or unknown parameter')
+  }
+  for (const key of ['app', 'windowId', 'goal', 'until', 'frame', 'query']) {
+    const value = args[key]
+    if (value !== undefined && (typeof value !== 'string' || !value.trim() || value.length > 2048 || value.includes('\0'))) {
+      throw new Error('Invalid ' + key)
+    }
+  }
+  if (!['status', 'stop', 'history', 'apps'].includes(args.op) && !args.app) throw new Error('An app is required')
+  if (args.mode !== undefined && !modes.includes(args.mode)) throw new Error('Invalid mode')
+  if (args.vision !== undefined && typeof args.vision !== 'boolean') throw new Error('Invalid vision flag')
+  if (args.screenOnly !== undefined && typeof args.screenOnly !== 'boolean') throw new Error('Invalid screenOnly flag')
+  if (args.screenOnly && (args.until || args.query)) throw new Error('Screen-only observations cannot match AX text')
+  for (const [key, max] of [['reuseMs', 500], ['rounds', 6], ['timeoutMs', 15000]]) {
+    if (args[key] !== undefined && (!Number.isInteger(args[key]) || args[key] < 1 || args[key] > max)) {
+      throw new Error('Expected ' + key + ' in 1..' + max)
+    }
+  }
+  if ((args.op === 'task') !== (args.goal !== undefined)) throw new Error('Only task requires goal')
+  if ((args.op === 'act') !== (args.plan !== undefined)) throw new Error('act requires plan. For task omit plan and use goal.')
+  if (args.op === 'act') parsePlan(args.plan)
+  if ((args.rounds ?? 1) > 1 && (!args.until || args.op !== 'task')) throw new Error('Multiple rounds require a task with until')
+}
+
+export function metrics() {
+  return { calls: 0, reads: 0, reused: 0, unchanged: 0, dispatched: 0, rounds: 0,
+    firstInputMs: null, observeMs: 0, modelWaitMs: 0, approvalMs: 0, inputMs: 0, totalMs: 0 }
+}
+
+export function report(stats) {
+  return Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, v === null ? null : Math.round(v * 100) / 100]))
+}
+
+async function* planSteps(driver, request, signal, stats) {
+  const cancel = new AbortController()
+  const combined = AbortSignal.any([signal, cancel.signal])
+  let started = now()
+  try {
+    const chunks = driver.plan(request, combined)
+    for await (const step of decode(chunks, combined)) {
+      stats.modelWaitMs += now() - started
+      yield step
+      started = now()
+    }
+    stats.modelWaitMs += now() - started
+  } finally {
+    cancel.abort()
+  }
+}
+
+export async function run(args, driver, signal, stats = metrics()) {
+  const start = now()
+  const trace = []
+  const call = async (method, params = {}) => {
+    signal.throwIfAborted()
+    stats.calls++
+    const result = await driver.call(method, params, signal)
+    signal.throwIfAborted()
+    return result
+  }
+  const approve = async detail => {
+    const before = now()
+    const ok = await driver.approve(detail, signal)
+    stats.approvalMs += now() - before
+    signal.throwIfAborted()
+    if (!ok) throw new Error('Approval denied or unavailable')
+  }
+  const finish = result => {
+    stats.totalMs = now() - start
+    return { ...result, trace, metrics: report(stats) }
+  }
+  validate(args)
+  const target = driver.connect ? await driver.connect(args, signal, stats) : await connect(args, call)
+  signal.throwIfAborted()
+  if (args.op === 'status') return finish({ caps: target.caps, transport: driver.transport })
+  if (args.op === 'apps') return finish({ apps: target.apps })
+  if (target.windows) return finish({ windows: target.windows, status: args.op === 'windows' ? 'listed' : 'select-window' })
+  const { windowId } = target
+  const surface = new Surface(call, target, signal, stats, args)
+  let lastButton
+  const buttonKey = (frame, name) => createHash('sha256').update(frame).update(name).digest('hex')
+  const result = (status, prior) => {
+    if (driver.guard && stats.dispatched && !surface.dirty && status !== 'repeat-blocked') {
+      driver.guard.key = lastButton ? buttonKey(surface.view.frame, lastButton) : null
+    }
+    if (!surface.dirty && status !== 'stale') driver.snapshot?.put(target, surface.view)
+    return finish({ status, windowId, ...publicFrame(surface.view, args.query, prior) })
+  }
+  const timeout = args.timeoutMs ?? (args.op === 'watch' ? 3000 : 800)
+
+  if (args.op === 'watch') {
+    const frame = args.frame ?? (args.until ? undefined : (await surface.read()).frame)
+    const found = await surface.poll({ until: args.until, frame, timeout })
+    return result(found ? 'matched' : 'timeout', frame)
+  }
+  const mode = args.mode ?? 'preview'
+  const live = mode === 'background' || mode === 'drive'
+  const instant = args.op === 'task' && shortcut(args.goal)
+  const form = args.op === 'task' && !instant && formGoal(args.goal)
+  const steps = args.op === 'act' ? parsePlan(args.plan) : instant ? [instant] : form || null
+  // Authorize the scope first. Capture after any interaction with the approval UI.
+  if (args.op === 'task' && !instant && live) {
+    await approve({ app: args.app, windowId, mode, goal: args.goal, rounds: args.rounds ?? 1 })
+  }
+  surface.view = driver.snapshot?.take(target, args, steps)
+  if (surface.view) stats.reused++
+  const initial = surface.view ?? await surface.read()
+  if (args.op === 'observe') return result('observed', args.frame)
+  if (args.frame && args.frame !== initial.frame) return result('stale')
+  // A value just pasted or filled is not evidence that a later save took place.
+  // Intermediate success must be visible outside editable controls.
+  const confirmed = view => args.until && contains(view.tree, args.until) &&
+    view.tree.split('\n').some(row => !/\bAX(?:TextField|TextArea|ComboBox)\b/.test(row) && contains(row, args.until))
+  const submission = form || (steps?.some(s => ['fill', 'set'].includes(s.op)) &&
+    ['find', 'invoke'].includes(steps.at(-1).op))
+  if (args.until && (submission ? confirmed(initial) : contains(initial.tree, args.until))) return result('matched')
+  if (form) {
+    for (const step of form) locate(step, initial)
+    stats.localForm = 1
+  }
+  const seen = new Set()
+  for (let round = 0; round < (args.rounds ?? 1); round++) {
+    const original = surface.view
+    const before = original.frame
+    const used = new Set()
+    if (seen.has(before)) return result('no-progress')
+    seen.add(before)
+    stats.rounds++
+    const source = steps ?? planSteps(driver, {
+      goal: args.goal, until: args.until, observation: publicFrame(surface.view),
+      previous: trace.map(t => t.op),
+    }, signal, stats)
+    let end, checked = false, acted = false, independent = true
+    for await (let step of source) {
+      signal.throwIfAborted()
+      if (isEnd(step)) { end = step.op; break }
+      if (trace.length >= limits.lines) throw new Error('Command budget exhausted')
+      if (step.op === 'wait' || step.op === 'expect') {
+        if (live && step.op === 'wait') await delay(step.ms, undefined, { signal })
+        if (live && step.op === 'expect') {
+          if (args.screenOnly) throw new Error('Expect needs accessibility text')
+          const recent = !surface.dirty && now() - surface.view.at <= 100
+          if (!(recent && satisfies(surface.view, step.text)) &&
+              !await surface.poll({ assertion: step.text, timeout })) return result('expectation-failed')
+          checked = true
+        }
+        trace.push({ op: step.op })
+        continue
+      }
+      checked = false
+      const named = !!step.name
+      if (live && surface.dirty && (named || step.changes || step.op === 'menu' || step.op === 'find' || ['key', 'type', 'paste'].includes(step.op))) {
+        await surface.read()
+        if (confirmed(surface.view)) return result('matched')
+      }
+      if (live && acted && step.op === 'find' && !contains(surface.view.tree, step.text)) {
+        await surface.poll({ until: step.text, timeout })
+      }
+      if (live && acted && step.id) {
+        if (!independent || mode !== 'background' || used.has(step.id)) return resultAfterRefresh('reobserve')
+        const rebound = rebind(step, original, surface.view)
+        if (!rebound) {
+          if (steps || !args.until) return resultAfterRefresh('reobserve')
+          end = 'refresh'
+          break
+        }
+        used.add(step.id)
+        step = rebound
+      } else if (step.id) used.add(step.id)
+      let edit
+      if (step.changes) {
+        if (!live) {
+          trace.push({ op: step.op, preview: step, approval: true })
+          continue
+        }
+        edit = replaceLines(surface.view, step.changes)
+        step = { op: 'paste', text: edit.text }
+      }
+      if (named) {
+        if (live && acted && !contains(surface.view.tree, step.name)) {
+          await surface.poll({ until: step.name, timeout })
+        }
+        const resolved = locate(step, surface.view)
+        if (!resolved) {
+          trace.push({ op: step.op, skipped: true })
+          continue
+        }
+        step = resolved
+      }
+      // A background pointer click may report dispatch even when the app ignores it.
+      if (!steps && mode === 'background' && step.op === 'click' && step.id &&
+          ['CheckBox', 'Button'].includes(describe(surface.view.elements.get(step.id))?.role)) {
+        step = { op: 'invoke', id: step.id }
+      }
+      if (live && acted && ['click', 'hold', 'drag', 'activate'].includes(step.op)) return resultAfterRefresh('reobserve')
+      if (live && now() - surface.view.at > 2500) await surface.verifyUnchanged()
+      let action = resolve(step, surface.view, target, mode)
+      const item = describe(surface.view.elements.get(action.op.params.elementId))
+      if (step.op === 'set' && item && !named && !args.frame && step.text.startsWith(item.name + ' = ')) {
+        throw new Error('Field label repeated in the value. Use fill LABEL = VALUE, or set ID VALUE without the label. For a literal assignment supply a verified frame.')
+      }
+      if (!live) {
+        trace.push({ op: step.op, preview: step, approval: action.approval, label: action.label,
+          ...(mode === 'guide' && { marker: action.marker }) })
+        continue
+      }
+      const button = item?.role === 'Button' && ['click', 'invoke'].includes(action.op.method)
+      if (button && !args.frame && driver.guard?.key === buttonKey(surface.view.frame, item.name)) {
+        return result('repeat-blocked')
+      }
+      if (action.approval || edit) {
+        if (surface.dirty) return resultAfterRefresh('reobserve')
+        await approve({ app: args.app, windowId, mode, step, label: action.label })
+        await surface.verifyUnchanged()
+        action = resolve(step, surface.view, target, mode)
+      }
+      const sent = now()
+      stats.firstInputMs ??= sent - start
+      const { method, params } = action.op
+      const verify = edit?.verify ?? ((named || !steps || step.op === 'set') &&
+        params.elementId && postcondition(step, surface.view, params.elementId))
+      independent &&= !edit && !!verify
+      const response = await call(method, params)
+      stats.inputMs += now() - sent
+      if (response?.dispatched !== true) throw new Error('Input was not dispatched')
+      lastButton = button ? item.name : undefined
+      stats.dispatched++
+      surface.dirty = true
+      acted = true
+      trace.push({ op: step.op, ms: Math.round((now() - sent) * 100) / 100 })
+      // Never wait for a trailing model response or dispatch a queued step after success.
+      if (verify || (!steps && args.until)) {
+        const next = await surface.read()
+        if (verify && !verify(next)) return result('value-mismatch')
+        if (confirmed(next)) return result('matched')
+      }
+    }
+    if (!live) return result(mode)
+    if (args.until) {
+      // A changed frame is already a fresh planning input. Don't wait for the
+      // final receipt at an intermediate transition such as opening a panel.
+      if (!steps && end === 'refresh' && surface.view.frame !== before && round + 1 < args.rounds) continue
+      if (await surface.poll({ until: args.until, timeout, matches: submission ? confirmed : undefined })) return result('matched')
+      if (steps || end === 'done') return result('unverified')
+    } else {
+      return resultAfterRefresh(checked ? 'matched' : stats.dispatched ? 'dispatched' : 'unverified')
+    }
+  }
+  return result('unverified')
+
+  async function resultAfterRefresh(status) {
+    if (surface.dirty) await surface.read()
+    return result(status)
+  }
+}
