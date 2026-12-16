@@ -1,0 +1,1 @@
+{"version":3,"file":"SegmentGroup.d.ts","sourceRoot":"","sources":["../../../src/client/SegmentGroup.tsx"],"names":[],"mappings":"AACA,OAAO,EAAqC,KAAK,cAAc,EAAE,KAAK,SAAS,EAAE,MAAM,OAAO,CAAA;AAO9F,MAAM,WAAW,iBAAkB,SAAQ,cAAc,CAAC,cAAc,CAAC;IACvE,QAAQ,EAAE,SAAS,CAAA;CACpB;AAwBD,wBAAgB,YAAY,CAAC,KAAK,EAAE,iBAAiB,GAAG,SAAS,CAuBhE"}

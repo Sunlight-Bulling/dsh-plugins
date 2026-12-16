@@ -1,24 +1,55 @@
 # dsh-plugins
+
 存放一些我试用过的 DSH 插件，以及对一些插件做的优化
 
-## 已收录插件（2026-12-15 收录，2026-12-16 移除误收录的 Web profile 插件）
+## 已收录插件（2026-12-15，适配 DSH 0.3.0-rc.2）
 
-以下目录为当前 DSH Desktop 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配。
+以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配。共收录 **22 个插件**：desktop profile 13 个、web profile 9 个。
 
-### 桌面端（desktop profile）
+> 表格可按列筛选：**适用范围** 说明插件属于哪个 profile 及其清单声明的 DSH / Node 版本约束；**适配/状态** 标注是官方兼容版本还是本地适配。
 
-- `@deepseek-ai/dsh-subagent-codex@0.3.0-rc.2`
-- `@dmh2002/dsh-connect-qoder@1.27.1` — 本地适配：peer 范围追加 `>=0.3.0-rc.1 <0.4.0-0`；移除已删除的 `@deepseek-ai/dsh-client-ui-settings-plugins` peer 与客户端 inject 边。
-- `@michengai/dsh-archive-manager@1.8.3`
-- `@twinsearth/ai-prison-dsh-plugin@2.0.6` — 按上游 v2.0.7（提交 `41d13ec9`）回移：`engines.dsh` 放宽为 `>=0.2.2-0 <0.4.0-0`；`lib/tools.js` 的 `resolveToolCwd` 优先读取 `exec.agent.session`（0.3 Agent 表面），再回退旧 Session store 查找。
-- `dsh-channel-wechat-ilink@0.1.42`
-- `dsh-clean-cdisk@1.1.0` — 本地插件；`lib/reviewer.js` 一次性模型复核请求改用 0.3 的 `RequestUserInput` 形状（`{ role, content }`，不带持久化消息的 `id`/`source`），识别 `aborted` 终止原因并保持失败不删除；`package.json` 声明 `engines.dsh: ">=0.3.0-rc.1 <0.4.0-0"`。
-- `dsh-connect-trae@4.19.21`
-- `dsh-connect-workbuddy@5.40.0`
-- `dsh-free-search@1.2.2`
-- `dsh-mobile-plugin@0.5.191`
-- `dsh-ops@0.5.8`
-- `dsh-windows-mcp@0.2.23`
-- `dshmarket@1.88.2`
+### 桌面端（desktop profile，13 个）
 
-> 说明：`dsh-connect-qoder`、`ai-prison-dsh-plugin`、`dsh-clean-cdisk` 的改动为本地兼容适配；其余插件为官方发布的兼容 0.3.0-rc.2 的版本。
+| 插件 | 版本 | 适用范围 | 功能说明 | 适配/状态 |
+| --- | --- | --- | --- | --- |
+| `@deepseek-ai/dsh-subagent-codex` | 0.3.0-rc.2 | Desktop；官方包，随 0.3.0-rc.2 | 基于官方 Codex app-server 协议的一次性 Codex 子代理提供方，用于把任务委派给 Codex | 官方版本 |
+| `@dmh2002/dsh-connect-qoder` | 1.27.1 | Desktop；DSH 0.3.0-rc.1–0.3.x（本地适配后） | 把 Qoder（通义灵码国内版/国际版）接入 DSH 作为模型供应商：PAT 多账号池、每日签到、积分读数与模型管理 | 本地适配：peer 放宽至 `>=0.3.0-rc.1 <0.4.0-0`，移除已删除的 `dsh-client-ui-settings-plugins` 引用 |
+| `@michengai/dsh-archive-manager` | 1.8.3 | Desktop；DSH >=0.2.2-rc.1 <0.4.0-0 | 归档、恢复、收藏和永久删除会话，并诊断损坏的会话日志 | 升级到兼容版本 |
+| `@twinsearth/ai-prison-dsh-plugin` | 2.0.6 | Desktop；DSH >=0.2.2-0 <0.4.0-0（本地回移后） | AI Prison 治理套件：10 个治理工具（等级、状态、看门狗、demo、drill、inspect、verify、repair-tail 等）包装 aiprison CLI，并提供 L0–L5 能力矩阵、审计链状态面板与看门狗 | 本地适配：按上游 v2.0.7 提交回移 `engines.dsh` 与 `exec.agent.session` 会话目录解析（npm 尚无 2.0.7） |
+| `dsh-channel-wechat-ilink` | 0.1.42 | Desktop；DSH >=0.2.2-rc.3 <0.4.0 | 把 DSH 接到微信（iLink / ClawBot 通道）：在微信里和本机 Agent 对话，一轮一条完整回答、输入状态与进度提示、图片文件双向收发 | 升级到兼容版本 |
+| `dsh-clean-cdisk` | 1.1.0 | Desktop；DSH >=0.3.0-rc.1 <0.4.0-0 | C 盘容量与垃圾文件监控：侧栏「C 盘清理」面板手动刷新扫描，按安全度分三档；删除前由当前模型逐条复核，只删模型放行项并写删除日志 | 本地插件（link）；本地适配：模型复核请求改用 `RequestUserInput` 形状、识别 `aborted` 终止原因 |
+| `dsh-connect-trae` | 4.19.21 | Desktop；Node ^22.19 或 >=24 | 把本机登录的 Trae 模型接入 DSH：国内版与国际版双供应商并行，提供用量/积分概览与每日签到领取 | 官方兼容版本 |
+| `dsh-connect-workbuddy` | 5.40.0 | Desktop；DSH >=0.1.7-rc.1 <0.4.0-0 | 把本机登录的 WorkBuddy 模型（国内版与国际版）接入 DSH：逐模型积分倍率、图片输入开关、多账号切换与账号池自动换号、每日签到、输入框胶囊积分读数 | 官方兼容版本 |
+| `dsh-free-search` | 1.2.2 | Desktop；DSH >=0.2.1-rc.2 <0.4.0-0 | 免费多引擎网页搜索 provider：内置 46 个引擎（Bing、DuckDuckGo、SearXNG、Exa、Tavily、Firecrawl、Brave 等，多数免 key），注册进 `ctx.web` 供 `web_search` 使用，支持网页设置页切换引擎与一键测试 | 升级到兼容版本；desktop profile 中当前为禁用状态（`disabled: true`） |
+| `dsh-mobile-plugin` | 0.5.191 | Desktop；DSH >=0.2.0-0 或 ^0.3.0-0 | DSH 移动端配套（desktop profile 构建）：提供 Mobile API（`/api/mobile/v1`）与中继客户端，让手机 App 连接桌面端 DSH | 插件自身自动更新器升至 0.5.191 |
+| `dsh-ops` | 0.5.8 | Desktop；仅 DSH 0.3.0-alpha.1 / rc.1 / rc.2；Node ^24.22.3 | 原生文件与 PTC 工具（Windows x64、Linux x64、macOS arm64/x64），Windows 可选 Bash 载荷与宿主 PowerShell 集成 | 官方兼容版本（自带多平台二进制运行时，体积较大） |
+| `dsh-windows-mcp` | 0.2.23 | Desktop；Windows；Node >=22 | 通过官方 MCP 客户端桥把 CursorTouch/Windows-MCP 接入 DSH，提供 Windows 桌面自动化：截图、UI 自动化、输入、剪贴板、进程、注册表等 | 升级到兼容版本 |
+| `dshmarket` | 1.88.2 | Desktop；清单未声明版本约束 | DSH 内的可视化插件市场：浏览、搜索、一键安装社区插件 | 官方兼容版本 |
+
+### Web 端（web profile，9 个）
+
+| 插件 | 版本 | 适用范围 | 功能说明 | 适配/状态 |
+| --- | --- | --- | --- | --- |
+| `@linxin666/dsh-client-ui-git-graph` | 0.4.14 | Web；dsh >=0.2.1-rc.3 | Web GUI 的 Git 分支选择器与 Git 图：空白会话可选分支，真实宿主端 git 操作与保护 | 升级到最新版 |
+| `@linxin666/dsh-client-ui-skin-center` | 0.4.26 | Web；dsh >=0.3.0-rc.1；Node >=24.9 | Web GUI 皮肤中心（唯一皮肤包）：内置皮肤与 `$DSH_HOME/skins` 纯资产目录，页面内实时试用、一键应用原子切换（免刷新） | 升级；替代已退役空壳 `@linxin666/dsh-skins@0.2.9` |
+| `@linxin666/dsh-liangshen` | 0.4.26 | Web；dsh >=0.3.0-rc.1 | 梁神（LiangShen）agent preset 及其 composer 开关：激活时声明内置 preset，新会话可直接选用 | 升级 |
+| `@linxin666/dsh-pet` | 0.4.26 | Web；dsh >=0.3.0-rc.1 | Web GUI 多宠物陪伴插件：随模型活动反应的悬浮宠物，支持命名、抚摸/喂食互动与亲密度 | 升级 |
+| `@linxin666/dsh-session-archive` | 0.4.26 | Web；dsh >=0.3.0-rc.1 | DSH Web 会话归档管理：集中清单、批量归档/恢复、家族级联物理删除，以及可选自动归档/自动清理策略 | 升级 |
+| `@liustack/modsearch` | 5.10.17 | Web；Node >=22.13 | 面向编码 Agent 的免费网页搜索：网页搜索、X（Twitter）搜索与页面抓取，供无原生联网的模型使用；免注册免 API key（Firecrawl keyless 每月 1000 免费额度） | 升级；`dist/main.js` 被根 `.gitignore` 忽略但运行时必需，已强制入库 |
+| `dsh-better-sidebar` | 0.35.1 | Web；DSH >=0.3.0-rc.1 <0.4.0 | 更好用的侧边栏与底部工作台：开箱即用的开发工作台（资源管理器、编辑器、终端、Git、浏览器等），可在 设置 → Side 卡片 深度自定义并一键回退官方标签 | 升级（原 0.17.1 被 0.3.0-rc.2 拒绝加载） |
+| `dsh-routing-suite` | 0.1.2 | Web（并注册 routing-suite agent preset）；Node >=22.19 | 轻量可选的智能路由模式：仅在选用「智能路由」预设时，按会话首条任务判断「先检查再改」或「直接实现」，向 system prompt 追加一段简短工作方式提示 | 本地适配：兼容 0.3 Session 的 `snapshotEvents()` 读取（上游无更新） |
+| `dsh-vision-router` | 3.6.2 | Web；DSH >=0.2.1-rc.5 <0.3.1-0；Node >=24.9 | 给纯文本模型加视觉能力：内置免费视觉链路与像素级视觉工具（裁剪、定位、OCR、像素对比等）；默认免费回退会把图片发给远程视觉提供商，除非配置严格本地 | 升级（原 2.0.1 被 0.3.0-rc.2 拒绝加载） |
+
+### 适配说明
+
+- **本地适配（4 个）**
+  - `@dmh2002/dsh-connect-qoder@1.27.1`：peer 范围追加 `>=0.3.0-rc.1 <0.4.0-0`；移除已删除的 `@deepseek-ai/dsh-client-ui-settings-plugins` peer 与客户端 inject 边。
+  - `@twinsearth/ai-prison-dsh-plugin@2.0.6`：`engines.dsh` 放宽为 `>=0.2.2-0 <0.4.0-0`；`lib/tools.js` 的 `resolveToolCwd` 优先读取 `exec.agent.session`（0.3 Agent 表面），再回退旧 Session store 查找。
+  - `dsh-clean-cdisk@1.1.0`：一次性模型复核请求改用 0.3 的 `RequestUserInput` 形状（`{ role, content }`，不带持久化消息的 `id`/`source`），识别 `aborted` 终止原因并保持失败不删除；声明 `engines.dsh: ">=0.3.0-rc.1 <0.4.0-0"`。
+  - `dsh-routing-suite@0.1.2`：0.3.0-rc.2 的 Session 已移除 `events`，改为兼容读取 `snapshotEvents()`，避免自动路由静默失效。
+- **升级到官方兼容版本（其余 18 个）**：见上表「适配/状态」列。
+- **说明**
+  - `dsh-clean-cdisk` 为本地插件（原以 `link:` 安装），其余为 npm 发布的插件源码；目录名与包名一致（含 `@scope/` 作用域目录），方便按插件定位。
+  - Web 端插件仅适用于 `web` profile，不会在 `desktop` profile 中加载；desktop 的 `cordis.patch.yml` 已无相关残留覆盖。
+  - `@liustack/modsearch/dist/main.js` 被根 `.gitignore` 的 `dist` 规则忽略，但运行时由 `dsh/index.js` 以 `../dist/main.js` 直接启动，本仓库已强制纳入；克隆后请确认该文件存在。
+  - 仓库不含任何 `node_modules`、嵌套 `.git` 或运行期私有文件（如 ai-prison 的 `.install-token`）。

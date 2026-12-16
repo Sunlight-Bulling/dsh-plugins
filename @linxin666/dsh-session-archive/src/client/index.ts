@@ -1,0 +1,112 @@
+
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import { ArchiveController } from './archive-controller.ts'
+import { mainViewSessionId } from './main-session.ts'
+import { SessionArchiveCard, type SessionArchiveFace } from './SessionArchiveCard.tsx'
+import { NS, en, setRuntimeTranslate, zh } from './locales.ts'
+import { createServedEntryForm } from './settings-entry-form.ts'
+import type { SessionArchiveConfig } from '../core/config.ts'
+
+interface SessionsFace {
+  list: { getSnapshot(): { byId?: Record<string, { id: string; retainedBy?: Readonly<Partial<Record<string, number>>> | undefined } | undefined> } }
+  refresh?: () => Promise<void>
+}
+
+const ARCHIVE_SETTINGS_NS = 'session-archive'
+
+const AGGREGATE_ENTRY_ID = 'web-ui-session-archive'
+
+const ARCHIVE_ENTRY_IDS: readonly string[] = [AGGREGATE_ENTRY_ID, ARCHIVE_SETTINGS_NS]
+
+/**
+ * Section id and nav position this plugin seats. The id is the plugin's own
+ * namespace, never the official `archived-sessions` id: the settings shell
+ * refuses a second registration of the same `id` at the same `priority`
+ * (default 0), and `order` only sorts the rows, so an official or third-party
+ * archive plugin claiming the same id breaks both surfaces whatever order it
+ * picks (one registration throws, or one entry silently vanishes). Order 25
+ * seats this entry beside the official archived-sessions row, where users look
+ * for archive management.
+ */
+const SECTION_ID = 'dsh-session-archive'
+const SECTION_ORDER = 25
+
+export const inject = ['slots', 'locale', 'connection', 'configForms', 'remote', 'sessions']
+
+export type { SessionArchiveFace } from './SessionArchiveCard.tsx'
+export type { SessionArchiveConfig }
+
+export interface SessionArchiveFormSpec<T> {
+  namespace: string
+  decode?: (section: unknown) => T | undefined
+}
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    webUiSettings?: { bind<S>(spec: SessionArchiveFormSpec<S>): ConfigForm<S> }
+  }
+}
+
+export function apply(ctx: ClientContext): void {
+  ctx.effect(() => {
+    try {
+      return ctx.locale.register(NS, { zh, en })
+    } catch {
+      return () => {}
+    }
+  }, 'dsh-session-archive: dictionaries')
+
+  try {
+    setRuntimeTranslate(ctx.locale.bind(NS) as Translate<string>)
+  } catch {
+  }
+
+  const binder = ctx.get('webUiSettings')
+  const settingsForm = binder !== undefined
+    ? binder.bind<SessionArchiveConfig>({ namespace: ARCHIVE_SETTINGS_NS })
+    : createServedEntryForm<SessionArchiveConfig>({ forms: ctx.configForms, entryIds: ARCHIVE_ENTRY_IDS })
+
+  const sessionsFace = (() => {
+    try {
+      const sessions = (ctx as unknown as { get(name: string): unknown }).get('sessions') as SessionsFace | undefined
+      if (sessions === undefined) return undefined
+      const refresh = typeof sessions.refresh === 'function' ? sessions.refresh.bind(sessions) : undefined
+      const current = (): string | undefined => {
+        try {
+          return mainViewSessionId(sessions.list?.getSnapshot?.()?.byId)
+        } catch {
+          return undefined
+        }
+      }
+      return { current, ...(refresh !== undefined ? { refresh: () => refresh() } : {}) }
+    } catch {
+      return undefined
+    }
+  })()
+
+  const controller = new ArchiveController({ sessions: sessionsFace })
+  const face = (): SessionArchiveFace => ({ controller, settings: settingsForm })
+
+  ctx.slots.inject('settings.section', () => {
+    try {
+      const unregister = ctx.slots.register({
+        name: 'settings.section',
+        id: SECTION_ID,
+        order: SECTION_ORDER,
+        label: () => ctx.locale.bind(NS)('arch.nav'),
+        locale: NS,
+        inject: face,
+      }, SessionArchiveCard)
+      return () => {
+        unregister()
+      }
+    } catch {
+      return () => {}
+    }
+  })
+}
