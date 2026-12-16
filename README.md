@@ -1,9 +1,9 @@
 # dsh-plugins
 存放一些我试用过的 DSH 插件，以及对一些插件做的优化
 
-## 已收录插件（2026-12-15，适配 DSH 0.3.0-rc.2）
+## 已收录插件（2026-12-15 收录，2026-12-16 移除误收录的 Web profile 插件）
 
-以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配。
+以下目录为当前 DSH Desktop 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配。
 
 ### 桌面端（desktop profile）
 
@@ -21,16 +21,4 @@
 - `dsh-windows-mcp@0.2.23`
 - `dshmarket@1.88.2`
 
-### Web profile
-
-- `@linxin666/dsh-client-ui-git-graph@0.4.14`
-- `@linxin666/dsh-client-ui-skin-center@0.4.26`
-- `@linxin666/dsh-liangshen@0.4.26`
-- `@linxin666/dsh-pet@0.4.26`
-- `@linxin666/dsh-session-archive@0.4.26`
-- `@liustack/modsearch@5.10.17` — 注意：其 `dist/` 被根 `.gitignore` 的 `dist` 规则忽略，但运行时由 `dsh/index.js` 以 `../dist/main.js` 直接启动；本仓库已强制纳入 `@liustack/modsearch/dist/main.js`，克隆后请确认该文件存在。
-- `dsh-better-sidebar@0.35.1`
-- `dsh-routing-suite@0.1.2` — 本地适配：0.3.0-rc.2 的 Session 已移除 `events`，改为兼容读取 `snapshotEvents()`，避免自动路由静默失效。
-- `dsh-vision-router@3.6.2`
-
-> 说明：`dsh-connect-qoder`、`ai-prison-dsh-plugin`、`dsh-clean-cdisk`、`dsh-routing-suite` 的改动为本地兼容适配；其余插件为官方发布的兼容 0.3.0-rc.2 的版本。
+> 说明：`dsh-connect-qoder`、`ai-prison-dsh-plugin`、`dsh-clean-cdisk` 的改动为本地兼容适配；其余插件为官方发布的兼容 0.3.0-rc.2 的版本。

@@ -1,4 +1,0 @@
-# The row name must match the package name so the official client loader mounts the browser half.
-- insert:
-    - id: liangshen
-      name: '@linxin666/dsh-liangshen'
