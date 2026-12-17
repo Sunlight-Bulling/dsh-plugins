@@ -2,6 +2,44 @@
 
 存放一些我试用过的 DSH 插件，以及对一些插件做的优化
 
+## 作为 DSH 插件索引源使用
+
+本仓库根目录的 `index.json` 是一份 **format 1 插件索引**，可以直接加进 DSH 的插件发现页：
+
+```text
+https://raw.githubusercontent.com/Sunlight-Bulling/dsh-plugins/main/index.json
+```
+
+也可以在 DSH 里填 Git 仓库地址（默认读取根目录 `index.json`）：
+
+```text
+git+https://github.com/Sunlight-Bulling/dsh-plugins.git
+```
+
+用法：打开 **插件（Plugins）**，在 **实验性插件** 下开启 **自定义插件索引（Custom plugin indexes）**，出现 **发现（Discover）** 标签后点 **添加索引源** 填入上面的地址。索引按 desktop / web profile 分了 `desktop`、`web` 两个分类，并用 `official`（官方包）、`adapted`（本地适配）、`local`（本地插件）三个标签区分来源。
+
+索引里每个插件的安装来源有两种：
+
+- **npm**：直接安装 `包名@版本`，与上游发布包逐字节一致（例如 `dsh-skydive`、`dshmarket`、`dsh-connect-trae`）。
+- **git**：从本仓库安装，固定到某个 40 位 commit 并带 `path:` 子目录，用于只有本地适配或根本没发布到 npm 的插件（`@dmh2002/dsh-connect-qoder`、`@twinsearth/ai-prison-dsh-plugin`、`dsh-clean-cdisk`、`dsh-routing-suite`）。这类版本与仓库里的目录内容完全一致。
+
+> 注意：git 源要求仓库公开可读。DSH 读取索引源的超时是 15 秒，`raw.githubusercontent.com` 在部分网络下可能超时，此时改用 `git+https://` 地址或镜像。
+
+### 维护索引（每次改动插件都要做）
+
+`index.json` 由脚本生成，不要手改。改完插件目录或 `scripts/index-plugins.json` 后：
+
+```sh
+node scripts/build-index.mjs           # 重新生成 index.json
+node scripts/build-index.mjs --check   # 确认 index.json 不是旧的（CI/提交前检查）
+```
+
+脚本从各插件 `package.json` 读取版本、`engines.dsh`、图标、作者、仓库与主页；npm 源的发布时间来自 `scripts/index-publish-times.json`（离线可复现，升级版本时用 `npm view <包名> time --json` 补一行）；git 源的发布时间与固定 commit 取该目录最后一次提交。
+
+- **新增插件**：把目录放进仓库，在 `scripts/index-plugins.json` 里加一条（标题、简介、分类、来源、标签），重新生成索引。
+- **升级插件**：更新目录内容与 `package.json` 版本，必要时更新 `scripts/index-publish-times.json`，重新生成索引。
+- **git 源插件**：必须先提交插件目录再生成索引，否则脚本会拒绝（固定 commit 里读不到改动）。
+
 ## 已收录插件（2026-12-17，适配 DSH 0.3.0-rc.2，`dsh-ops` 已适配 0.3.0-rc.3）
 
 以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配（`dsh-ops` 额外适配到 0.3.0-rc.3）。共收录 **25 个插件**：desktop profile 16 个、web profile 9 个。

@@ -1,0 +1,23 @@
+{
+  "@deepseek-ai/dsh-feishu@0.3.0-rc.2": 1797238517,
+  "@deepseek-ai/dsh-subagent-codex@0.3.0-rc.2": 1797238026,
+  "@deepseek-ai/dsh-wecom@0.3.0-rc.2": 1797238674,
+  "@linxin666/dsh-client-ui-git-graph@0.4.14": 1793612651,
+  "@linxin666/dsh-client-ui-skin-center@0.4.26": 1797153765,
+  "@linxin666/dsh-liangshen@0.4.26": 1797154967,
+  "@linxin666/dsh-pet@0.4.26": 1797154036,
+  "@linxin666/dsh-session-archive@0.4.26": 1797155035,
+  "@liustack/modsearch@5.10.17": 1795632626,
+  "@michengai/dsh-archive-manager@1.8.3": 1797290751,
+  "dsh-better-sidebar@0.35.1": 1797153598,
+  "dsh-channel-wechat-ilink@0.1.42": 1797315104,
+  "dsh-connect-trae@4.19.21": 1797187745,
+  "dsh-connect-workbuddy@5.40.0": 1797264112,
+  "dsh-free-search@1.2.2": 1797306511,
+  "dsh-mobile-plugin@0.5.191": 1797319605,
+  "dsh-ops@0.5.8": 1797305507,
+  "dsh-skydive@0.2.0": 1797354657,
+  "dsh-vision-router@3.6.2": 1797245453,
+  "dsh-windows-mcp@0.2.23": 1797256080,
+  "dshmarket@1.88.3": 1797344907
+}
