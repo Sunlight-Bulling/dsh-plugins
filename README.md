@@ -2,9 +2,9 @@
 
 存放一些我试用过的 DSH 插件，以及对一些插件做的优化
 
-## 已收录插件（2026-12-17，适配 DSH 0.3.0-rc.2）
+## 已收录插件（2026-12-17，适配 DSH 0.3.0-rc.2，`dsh-ops` 已适配 0.3.0-rc.3）
 
-以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配。共收录 **25 个插件**：desktop profile 16 个、web profile 9 个。
+以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配（`dsh-ops` 额外适配到 0.3.0-rc.3）。共收录 **25 个插件**：desktop profile 16 个、web profile 9 个。
 
 > 表格可按列筛选：**适用范围** 说明插件属于哪个 profile 及其清单声明的 DSH / Node 版本约束；**适配/状态** 标注是官方兼容版本还是本地适配。
 
@@ -24,7 +24,7 @@
 | `dsh-connect-workbuddy` | 5.40.0 | Desktop；DSH >=0.1.7-rc.1 <0.4.0-0 | 把本机登录的 WorkBuddy 模型（国内版与国际版）接入 DSH：逐模型积分倍率、图片输入开关、多账号切换与账号池自动换号、每日签到、输入框胶囊积分读数 | 官方兼容版本 |
 | `dsh-free-search` | 1.2.2 | Desktop；DSH >=0.2.1-rc.2 <0.4.0-0 | 免费多引擎网页搜索 provider：内置 46 个引擎（Bing、DuckDuckGo、SearXNG、Exa、Tavily、Firecrawl、Brave 等，多数免 key），注册进 `ctx.web` 供 `web_search` 使用，支持网页设置页切换引擎与一键测试 | 升级到兼容版本；desktop profile 中当前为禁用状态（`disabled: true`） |
 | `dsh-mobile-plugin` | 0.5.191 | Desktop；DSH >=0.2.0-0 或 ^0.3.0-0 | DSH 移动端配套（desktop profile 构建）：提供 Mobile API（`/api/mobile/v1`）与中继客户端，让手机 App 连接桌面端 DSH | 插件自身自动更新器升至 0.5.191 |
-| `dsh-ops` | 0.5.8 | Desktop；仅 DSH 0.3.0-alpha.1 / rc.1 / rc.2；Node ^24.22.3 | 原生文件与 PTC 工具（Windows x64、Linux x64、macOS arm64/x64），Windows 可选 Bash 载荷与宿主 PowerShell 集成 | 官方兼容版本（自带多平台二进制运行时，体积较大） |
+| `dsh-ops` | 0.5.8 | Desktop；仅 DSH 0.3.0-alpha.1 / rc.1 / rc.2 / rc.3；Node ^24.22.3 | 原生文件与 PTC 工具（Windows x64、Linux x64、macOS arm64/x64），Windows 可选 Bash 载荷与宿主 PowerShell 集成 | 本地适配：`engines.dsh` 与 DSH peer 追加 `0.3.0-rc.3`（与上游 PR #1244 一致，未改源码） |
 | `dsh-skydive` | 0.2.0 | Desktop；Node >=22；已验证 DSH 0.3.0-rc.2 | 为 DSH 增加 `cua_flow` 工具与 `cua-flow` 技能：对已授权的单个窗口执行窗口级流式电脑操作，本地解析常用指令，也可让模型逐行输出指令并读回状态提前结束；附可选 macOS 语音面板 | 官方兼容版本 |
 | `dsh-windows-mcp` | 0.2.23 | Desktop；Windows；Node >=22 | 通过官方 MCP 客户端桥把 CursorTouch/Windows-MCP 接入 DSH，提供 Windows 桌面自动化：截图、UI 自动化、输入、剪贴板、进程、注册表等 | 升级到兼容版本 |
 | `dshmarket` | 1.88.3 | Desktop；清单未声明版本约束 | DSH 内的可视化插件市场：浏览、搜索、一键安装社区插件，支持宿主兼容性提示、分组管理与备份/回滚 | 官方兼容版本（已更新至 1.88.3） |
@@ -45,12 +45,13 @@
 
 ### 适配说明
 
-- **本地适配（4 个）**
+- **本地适配（5 个）**
   - `@dmh2002/dsh-connect-qoder@1.27.1`：peer 范围追加 `>=0.3.0-rc.1 <0.4.0-0`；移除已删除的 `@deepseek-ai/dsh-client-ui-settings-plugins` peer 与客户端 inject 边。
   - `@twinsearth/ai-prison-dsh-plugin@2.0.6`：`engines.dsh` 放宽为 `>=0.2.2-0 <0.4.0-0`；`lib/tools.js` 的 `resolveToolCwd` 优先读取 `exec.agent.session`（0.3 Agent 表面），再回退旧 Session store 查找。
   - `dsh-clean-cdisk@1.1.0`：一次性模型复核请求改用 0.3 的 `RequestUserInput` 形状（`{ role, content }`，不带持久化消息的 `id`/`source`），识别 `aborted` 终止原因并保持失败不删除；声明 `engines.dsh: ">=0.3.0-rc.1 <0.4.0-0"`。
+  - `dsh-ops@0.5.8`：`engines.dsh` 与 `peerDependencies["@deepseek-ai/dsh"]` 追加 `0.3.0-rc.3`（精确白名单仍拒绝 0.3.0 正式版及以后）；与上游开放 PR #1244 的做法一致，未改 `lib/` 源码。安装时需在插件目录补 `semver@7.8.6`（`link:` 安装不会自动装依赖）。
   - `dsh-routing-suite@0.1.2`：0.3.0-rc.2 的 Session 已移除 `events`，改为兼容读取 `snapshotEvents()`，避免自动路由静默失效。
-- **升级到官方兼容版本（其余 21 个）**：见上表「适配/状态」列。
+- **升级到官方兼容版本（其余 20 个）**：见上表「适配/状态」列。
 - **说明**
   - `dsh-clean-cdisk` 为本地插件（原以 `link:` 安装），其余为 npm 发布的插件源码；目录名与包名一致（含 `@scope/` 作用域目录），方便按插件定位。
   - Web 端插件仅适用于 `web` profile，不会在 `desktop` profile 中加载；desktop 的 `cordis.patch.yml` 已无相关残留覆盖。
