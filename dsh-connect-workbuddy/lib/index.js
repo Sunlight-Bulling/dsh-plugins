@@ -1,4 +1,4 @@
-import { $ as CONTEXT_OVERFLOW_MARKER, $t as pickVideoModel, A as withoutRouters, At as parseUpstreamModel, B as defaultDesktopAuthPath, Bn as isWorkbuddyBundle, Bt as promoBadgeTone, C as setDeviceMode, Ct as isGatewayAuthRejection, D as applyContextBudgets, Dn as isDeviceId, Dt as openingEvidenceOfBody, E as WorkBuddyCatalog, Et as modelIdOfBody, F as WorkBuddyCredentialStore, Fn as deriveAtRestKeyId, Ft as rewriteSessionTitleModel, G as legacyWorkbuddyOwnAuthPath, Gn as workbuddyAppExecutableCandidates, Gt as offDefaultFor, H as hasEncryptedCredentialFields, Hn as macosNestedAppBundles, Ht as REFUSES_OFF_MODEL_IDS, I as WorkBuddyEncryptedCredentialError, In as fetchAtRestKeyPayload, It as scannedMessageCount, J as workbuddyAccountId, Jn as withFileLock, Jt as withEffectiveOff, K as parseWorkBuddyAuth, Kt as offRefused, L as authFileName, Ln as findWorkbuddyAppExecutable, Lt as toolSchemaRejectAdvice, M as WORKBUDDY_AUTH_FILENAME, Mn as WORKBUDDY_APP_EXECUTABLE_ENV, Mt as prepareChatBody, N as WORKBUDDY_AUTH_FILE_ENV, Nn as clearAtRestKeyCache, Nt as regionOf, O as deriveCatalog, On as monthlyAtRiskOf, Ot as parseCreditMultiplier, Pn as deriveAtRestKey, Pt as requestEvidenceOf, Q as BODY_OVERSIZE_MARKER, Qt as parseSupportedSecondsRange, R as defaultDesktopAuthCandidates, Rt as upstreamBodyOf, S as saveDeviceSdkSettings, St as isFirstMessageGateBody, T as FALLBACK_WORKBUDDY_MODELS_GLOBAL, Tt as knownRegionOf, U as isEncryptedCredentialError, Un as openEncryptedField, Ut as defaultOffModelIds, V as expiryToMs, Vn as macosBundleExecutable, Vt as selectPromoBadge, W as isVaultAccountId, Wn as readAtRestKey, Wt as lastRefusalFor, Xt as VIDEO_TAG_TEXT_TO_VIDEO, Y as workbuddyOwnAuthPath, Yn as writeFileAtomic, Yt as VIDEO_TAG_IMAGE_TO_VIDEO, Z as APP_VERSION, Zt as WorkBuddyVideoError, _ as createDeviceProfileLookup, _n as pruneTempDir, _t as growthHostOf, a as readHostHeartbeat, an as WorkBuddyImageError, at as WorkBuddyUpstreamError, b as readDeviceSettings, bn as isRouterModelId, bt as isConversationIdGateBody, c as WORKBUDDY_CONNECT_VERSION, cn as imageModelChoices, ct as classifyUpstreamError, dn as isWatermarkFreeImageModel, dt as deriveStableConversationId, en as resolveVideoParams, et as CREDENTIAL_REJECTED_CODE, fn as parseImageDataUrl, ft as describeProvenance, g as createTuringSdk, gn as queueNoticeText, gt as globalBase, h as createDeviceSdkPort, hn as parseQueueAnswer, ht as forceSystemHead, i as processStartTimeMs, in as MAX_INPUT_IMAGE_BYTES, it as WorkBuddyUpstreamClient, j as ENCRYPTED_CREDENTIAL_CODE, jt as perturbChannelFingerprints, k as fallbackModelsFor, kn as nextExpiryOf, kt as parseReasoning, l as createFileRosterSeenStore, ln as imageSizeLimitsOf, lt as conversationIdFromSessionId, m as piAiRuntimeInfo, mn as sniffImageMime, mt as forceNeutralHead, n as clearHostHeartbeat, nn as IMAGE_TAG_IMAGE_TO_IMAGE, nt as WORKBUDDY_FALLBACK_SYSTEM_PROMPT, o as workbuddyHostHeartbeatPath, on as imageDataUrl, ot as channelFingerprintTrace, p as resolveCnGateway, pn as pickMediaModel, q as preferredAccountName, qn as resolveDshHome, qt as recordRefusal, r as isHeartbeatProcessAlive, rn as IMAGE_TAG_TEXT_TO_IMAGE, rt as WorkBuddyCredentialRejectedError, s as writeHostHeartbeat, sn as imageMimeForPath, st as channelGateMemberOf, t as WORKBUDDY_HOST_HEARTBEAT_FILENAME, tn as IMAGE_SIZE_LIMITS_WIDE, un as isBareBase64Image, ut as declaredTools, v as describeDerivedDevices, vn as NATIVE_MODALITY_BY_MODEL_ID, vt as isBodyOversizeRefusal, w as FALLBACK_WORKBUDDY_MODELS, wt as isToolSchemaRejectBody, x as saveDeviceProfile, xn as nativeModalityOf, xt as isCredentialRejectedError, y as isDeviceMode, yn as imageDefaultFor, yt as isContextTooLongBody, z as defaultDesktopAuthDirs, zn as isEncryptedFieldWrapper, zt as attachBusyLevels } from "./host-heartbeat-Ca2v7Q1H.js";
+import { $ as CONTEXT_OVERFLOW_MARKER, $t as pickVideoModel, A as withoutRouters, At as parseUpstreamModel, B as defaultDesktopAuthPath, Bn as isWorkbuddyBundle, Bt as promoBadgeTone, C as setDeviceMode, Ct as isGatewayAuthRejection, D as applyContextBudgets, Dn as isDeviceId, Dt as openingEvidenceOfBody, E as WorkBuddyCatalog, Et as modelIdOfBody, F as WorkBuddyCredentialStore, Fn as deriveAtRestKeyId, Ft as rewriteSessionTitleModel, G as legacyWorkbuddyOwnAuthPath, Gn as workbuddyAppExecutableCandidates, Gt as offDefaultFor, H as hasEncryptedCredentialFields, Hn as macosNestedAppBundles, Ht as REFUSES_OFF_MODEL_IDS, I as WorkBuddyEncryptedCredentialError, In as fetchAtRestKeyPayload, It as scannedMessageCount, J as workbuddyAccountId, Jn as withFileLock, Jt as withEffectiveOff, K as parseWorkBuddyAuth, Kt as offRefused, L as authFileName, Ln as findWorkbuddyAppExecutable, Lt as toolSchemaRejectAdvice, M as WORKBUDDY_AUTH_FILENAME, Mn as WORKBUDDY_APP_EXECUTABLE_ENV, Mt as prepareChatBody, N as WORKBUDDY_AUTH_FILE_ENV, Nn as clearAtRestKeyCache, Nt as regionOf, O as deriveCatalog, On as monthlyAtRiskOf, Ot as parseCreditMultiplier, Pn as deriveAtRestKey, Pt as requestEvidenceOf, Q as BODY_OVERSIZE_MARKER, Qt as parseSupportedSecondsRange, R as defaultDesktopAuthCandidates, Rt as upstreamBodyOf, S as saveDeviceSdkSettings, St as isFirstMessageGateBody, T as FALLBACK_WORKBUDDY_MODELS_GLOBAL, Tt as knownRegionOf, U as isEncryptedCredentialError, Un as openEncryptedField, Ut as defaultOffModelIds, V as expiryToMs, Vn as macosBundleExecutable, Vt as selectPromoBadge, W as isVaultAccountId, Wn as readAtRestKey, Wt as lastRefusalFor, Xt as VIDEO_TAG_TEXT_TO_VIDEO, Y as workbuddyOwnAuthPath, Yn as writeFileAtomic, Yt as VIDEO_TAG_IMAGE_TO_VIDEO, Z as APP_VERSION, Zt as WorkBuddyVideoError, _ as createDeviceProfileLookup, _n as pruneTempDir, _t as growthHostOf, a as readHostHeartbeat, an as WorkBuddyImageError, at as WorkBuddyUpstreamError, b as readDeviceSettings, bn as isRouterModelId, bt as isConversationIdGateBody, c as WORKBUDDY_CONNECT_VERSION, cn as imageModelChoices, ct as classifyUpstreamError, dn as isWatermarkFreeImageModel, dt as deriveStableConversationId, en as resolveVideoParams, et as CREDENTIAL_REJECTED_CODE, fn as parseImageDataUrl, ft as describeProvenance, g as createTuringSdk, gn as queueNoticeText, gt as globalBase, h as createDeviceSdkPort, hn as parseQueueAnswer, ht as forceSystemHead, i as processStartTimeMs, in as MAX_INPUT_IMAGE_BYTES, it as WorkBuddyUpstreamClient, j as ENCRYPTED_CREDENTIAL_CODE, jt as perturbChannelFingerprints, k as fallbackModelsFor, kn as nextExpiryOf, kt as parseReasoning, l as createFileRosterSeenStore, ln as imageSizeLimitsOf, lt as conversationIdFromSessionId, m as piAiRuntimeInfo, mn as sniffImageMime, mt as forceNeutralHead, n as clearHostHeartbeat, nn as IMAGE_TAG_IMAGE_TO_IMAGE, nt as WORKBUDDY_FALLBACK_SYSTEM_PROMPT, o as workbuddyHostHeartbeatPath, on as imageDataUrl, ot as channelFingerprintTrace, p as resolveCnGateway, pn as pickMediaModel, q as preferredAccountName, qn as resolveDshHome, qt as recordRefusal, r as isHeartbeatProcessAlive, rn as IMAGE_TAG_TEXT_TO_IMAGE, rt as WorkBuddyCredentialRejectedError, s as writeHostHeartbeat, sn as imageMimeForPath, st as channelGateMemberOf, t as WORKBUDDY_HOST_HEARTBEAT_FILENAME, tn as IMAGE_SIZE_LIMITS_WIDE, un as isBareBase64Image, ut as declaredTools, v as describeDerivedDevices, vn as NATIVE_MODALITY_BY_MODEL_ID, vt as isBodyOversizeRefusal, w as FALLBACK_WORKBUDDY_MODELS, wt as isToolSchemaRejectBody, x as saveDeviceProfile, xn as nativeModalityOf, xt as isCredentialRejectedError, y as isDeviceMode, yn as imageDefaultFor, yt as isContextTooLongBody, z as defaultDesktopAuthDirs, zn as isEncryptedFieldWrapper, zt as attachBusyLevels } from "./host-heartbeat-BxmyC3HH.js";
 import z from "@deepseek-ai/schemastery";
 import { appendFile, mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
@@ -2847,15 +2847,16 @@ function transcript(context) {
 * host fallback and not this plugin's own wire format: `dsh-foreign`. Any other
 * api is left exactly as it is.
 *
-* WHY THAT IS NOT FORGING A SIGNATURE. A `foreignAssistant()` message carries
-* thinking blocks with NO `thinkingSignature` (`dsh-llm-pi-ai` builds them as
-* `{type:'thinking', thinking}`), and pi-ai's request builder only emits
-* `reasoning_content` when a signature exists
-* (`api/openai-completions.js`, the `if (signature && isOpenAICompletionsReasoningField(...))`
-* branch). The block is therefore OMITTED from the request, never replayed as
-* signed reasoning — the same thing that happens today, minus the visible text.
-* The message's own `api` field is not read by the request builder at all
-* (grep: only `model.api` is), so this changes no wire shape.
+* WHY ALIGNMENT ALONE DOES NOT FORGE A SIGNATURE. A `foreignAssistant()`
+* message carries thinking blocks with NO `thinkingSignature`
+* (`dsh-llm-pi-ai` builds them as `{type:'thinking', thinking}`). Alignment only
+* repairs provenance; it deliberately does not invent a signature. The later
+* {@link recoverUnsignedThinkingSignatures} step restores the field-name
+* signature for THIS bundle's own unsigned blocks, after identity alignment and
+* before transcript repair. Foreign-provider blocks remain unsigned and are
+* still removed by the repair below. The message's own `api` field is not read
+* by pi-ai's request builder at all (only `model.api` is), so alignment itself
+* changes no wire shape.
 *
 * A genuinely different model still degrades, because `isSameModel` requires the
 * model id to match and this function deliberately does not rewrite it: the
@@ -2884,6 +2885,65 @@ function alignAssistantIdentities(context, identity = WORKBUDDY_MODEL_IDENTITY, 
 		if (!providerAligned) aligned["provider"] = identity;
 		if (!apiAligned) aligned["api"] = "openai-completions";
 		return aligned;
+	});
+	return changed ? {
+		...context,
+		messages: next
+	} : context;
+}
+/**
+* Restore `thinkingSignature: 'reasoning_content'` on this bundle's own
+* unsigned thinking blocks (issue #390).
+*
+* The host conversion degrades a message to a provider-neutral shape whose
+* thinking blocks carry NO signature whenever the replay envelope cannot be
+* validated (e.g. a global `workbuddy-global` source against a `workbuddy`
+* replay provider). pi-ai then keeps the block once identity alignment makes it
+* same-model, but its OpenAI serializer only writes a reasoning field when a
+* block decode yields kind=field — so the thinking is silently omitted from the
+* wire and the model never sees its own prior reasoning.
+*
+* Stamping the well-known field name for THIS bundle's own unsigned blocks
+* (non-redacted, non-empty text, owned route or stamped identity only) makes the
+* serializer emit it again. Only a MISSING signature is restored: an explicit
+* empty string remains the caller's decision not to replay. Foreign-provider
+* reasoning is left untouched, and `applyTranscriptRepair` still runs AFTER
+* this, so an enabled drop switch still removes the block before the wire.
+*/
+function recoverUnsignedThinkingSignatures(context, identity = WORKBUDDY_MODEL_IDENTITY, ownedRoutes = [WORKBUDDY_PROVIDER, WORKBUDDY_GLOBAL_PROVIDER]) {
+	const messages = context.messages;
+	if (!Array.isArray(messages) || messages.length === 0) return context;
+	const owned = new Set(ownedRoutes);
+	let changed = false;
+	const next = messages.map((message) => {
+		if (typeof message !== "object" || message === null) return message;
+		const record = message;
+		if (record["role"] !== "assistant") return message;
+		const provider = record["provider"];
+		if (typeof provider !== "string" || !owned.has(provider) && provider !== identity) return message;
+		const content = record["content"];
+		if (!Array.isArray(content)) return message;
+		let messageChanged = false;
+		const nextContent = content.map((block) => {
+			if (typeof block !== "object" || block === null) return block;
+			const fields = block;
+			if (fields["type"] !== "thinking") return block;
+			if (fields["redacted"] === true) return block;
+			if (fields["thinkingSignature"] !== void 0) return block;
+			const thinking = fields["thinking"];
+			if (typeof thinking !== "string" || thinking.trim() === "") return block;
+			messageChanged = true;
+			return {
+				...fields,
+				thinkingSignature: "reasoning_content"
+			};
+		});
+		if (!messageChanged) return message;
+		changed = true;
+		return {
+			...record,
+			content: nextContent
+		};
 	});
 	return changed ? {
 		...context,
@@ -3046,8 +3106,10 @@ function foreignThinkingOf(context, identity = WORKBUDDY_MODEL_IDENTITY, request
 *   - a block whose `thinkingSignature` is one of the three reasoning field names
 *     is REPLAYED as that field (`reasoning_content` for this vendor), not
 *     flattened;
-*   - a block with NO signature is never emitted at all - it is dropped from the
-*     request, not turned into prose;
+*   - a block with NO signature is never emitted by pi-ai itself. In the
+*     adapter pipeline, this bundle's own unsigned blocks have already been
+*     restored by {@link recoverUnsignedThinkingSignatures} before this
+*     predicate runs; called directly on a raw context, they remain omitted;
 *   - a block whose message fails `isSameModel` IS flattened into assistant prose
 *     (`transform-messages.js`, the `isSameModel` else-branch), and that is the
 *     only real 'flattened' case — up to pi-ai 1.2. From 1.3 such a block is
@@ -3149,7 +3211,7 @@ function applyTranscriptRepair(context, repair, identity = WORKBUDDY_MODEL_IDENT
 function withLegacyContext(api, generation, identity = WORKBUDDY_MODEL_IDENTITY, ownedRoutes = [WORKBUDDY_PROVIDER, WORKBUDDY_GLOBAL_PROVIDER], repair) {
 	/** One place so both branches and both entry points agree on the order. */
 	const prepare = (context, requestModelId) => {
-		return applyTranscriptRepair(alignAssistantIdentities(generation === "modern" ? foldModernContext(context) : adaptLegacyPiAiContext(context), identity, ownedRoutes), repair, identity, requestModelId, ownedRoutes);
+		return applyTranscriptRepair(recoverUnsignedThinkingSignatures(alignAssistantIdentities(generation === "modern" ? foldModernContext(context) : adaptLegacyPiAiContext(context), identity, ownedRoutes), identity, ownedRoutes), repair, identity, requestModelId, ownedRoutes);
 	};
 	if (generation === "modern") return {
 		...api,
@@ -4278,13 +4340,16 @@ function describeMessage(message) {
 		const args = isRecord$1(fn) && typeof fn["arguments"] === "string" ? fn["arguments"] : "";
 		blocks.push(block("tool-call", `${name}${args}`));
 	}
+	const seenReasoning = /* @__PURE__ */ new Set();
 	for (const field of [
 		"reasoning_content",
 		"reasoning",
 		"reasoning_text"
 	]) {
 		const value = message[field];
-		if (typeof value === "string" && value !== "") blocks.push(block("reasoning", value));
+		if (typeof value !== "string" || value === "" || seenReasoning.has(value)) continue;
+		seenReasoning.add(value);
+		blocks.push(block("reasoning", value));
 	}
 	return {
 		role,
@@ -4293,7 +4358,7 @@ function describeMessage(message) {
 		blocks
 	};
 }
-/** Count non-empty reasoning fields in an already-described body. */
+/** Count distinct non-empty reasoning blocks in an already-described body. */
 function reasoningSummary(messages) {
 	let blocks = 0;
 	let chars = 0;

@@ -6902,7 +6902,37 @@ function prepareChatBody(source, options) {
 	normalizeToolChoice(obj);
 	normalizeToolSchemas(obj);
 	dropRefusedReasoning(obj);
+	mirrorReasoningContentField(obj);
 	return JSON.stringify(obj);
+}
+/**
+* Mirror an assistant message's `reasoning_content` text onto `reasoning` when
+* the latter is absent (issue #390).
+*
+* Measured live against the CN gateway (copilot.tencent.com, hy4flash-free,
+* 2026-12-15): with one unique codeword carried ONLY in a single history field,
+* `reasoning_content` -> the model recalls nothing, `reasoning` -> it recalls
+* the codeword, `reasoning_text` -> nothing. pi-ai's OpenAI serializer emits
+* history reasoning under the field named by the block's `thinkingSignature`
+* (`reasoning_content` for this vendor), which the gateway forwards but the
+* model does not recall — so every historical thinking block silently vanishes
+* from the model's context. Mirroring the faithful field onto the spelling
+* the gateway actually consumes restores it without touching the original.
+* Only an ABSENT `reasoning` field is filled. Any existing value — including an
+* explicit empty string, null, or a non-string value — remains the caller's.
+*/
+function mirrorReasoningContentField(obj) {
+	const messages = obj["messages"];
+	if (!Array.isArray(messages)) return;
+	for (const value of messages) {
+		if (typeof value !== "object" || value === null || Array.isArray(value)) continue;
+		const message = value;
+		if (message["role"] !== "assistant") continue;
+		const rc = message["reasoning_content"];
+		if (typeof rc !== "string" || rc === "") continue;
+		if (message["reasoning"] !== void 0) continue;
+		message["reasoning"] = rc;
+	}
 }
 /**
 * The host's session-title prompt template, verbatim up to the JSON payload.
@@ -13047,7 +13077,7 @@ function describeRosterSeenPayload(raw) {
 //#endregion
 //#region src/version.ts
 /** The npm package version this build was produced from. */
-const WORKBUDDY_CONNECT_VERSION = "5.40.0";
+const WORKBUDDY_CONNECT_VERSION = "5.40.1";
 //#endregion
 //#region src/host-heartbeat.ts
 /**

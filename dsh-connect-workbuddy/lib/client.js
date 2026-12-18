@@ -5215,7 +5215,7 @@ window.__ModuleLoader__.load({
 			}, (0, react.createElement)("span", {
 				className: "dsm-workbuddy-pool-validity-fill",
 				style: { width: `${Math.round(validity.remaining * 100)}%` }
-			}))), (0, react.createElement)("span", { className: "dsm-workbuddy-pool-validity-issued" }, validityText.issued)), (0, react.createElement)("span", { className: "dsm-workbuddy-pool-credits" }, account.credits === void 0 ? (0, react.createElement)("span", null, "—") : (0, react.createElement)("b", { ...account.nextExpiry === void 0 ? {} : { title: t("row.nextExpiryHint", {
+			}))), (0, react.createElement)("span", { className: "dsm-workbuddy-pool-validity-issued" }, validityText.issued)), (0, react.createElement)("span", { className: "dsm-workbuddy-pool-credits" }, checkinSupported && account.enterprise !== true && account.checkedInToday === false ? (0, react.createElement)("span", { className: "dsm-workbuddy-pool-not-checked" }, t("row.poolNotCheckedIn")) : null, account.credits === void 0 ? (0, react.createElement)("span", null, "—") : (0, react.createElement)("b", { ...account.nextExpiry === void 0 ? {} : { title: t("row.nextExpiryHint", {
 				amount: formatNumber$1(account.nextExpiry.amount),
 				time: formatShortClock(account.nextExpiry.atMs)
 			}) } }, formatNumber$1(account.credits)), lapse === void 0 ? null : (0, react.createElement)("span", {
@@ -5271,7 +5271,7 @@ window.__ModuleLoader__.load({
 			}, probe.modelId === void 0 ? t("row.poolProbeModelUnknown") : t("row.poolProbeModel", { model: probe.modelId }))] : null)), checkinSupported ? (0, react.createElement)("span", { className: "dsm-workbuddy-pool-checkin" }, account.enterprise === true ? (0, react.createElement)("span", { className: "dsm-workbuddy-pool-unknown" }, t("row.poolCheckinEnterprise")) : account.checkedInToday === void 0 ? (0, react.createElement)("span", {
 				className: "dsm-workbuddy-pool-unknown",
 				title: t("row.poolNeverTested")
-			}, t("row.poolCheckinUnknown")) : account.checkedInToday ? null : t("row.poolNotCheckedIn")) : null, (0, react.createElement)("span", { className: "dsm-workbuddy-pool-row-actions" }, onEditDevice === void 0 ? null : (0, react.createElement)("button", {
+			}, t("row.poolCheckinUnknown")) : null) : null, (0, react.createElement)("span", { className: "dsm-workbuddy-pool-row-actions" }, onEditDevice === void 0 ? null : (0, react.createElement)("button", {
 				type: "button",
 				className: `dsm-btn dsm-btn-outline dsm-workbuddy-pool-small-btn dsm-workbuddy-device-gear${deviceGearBlocked ? " dsm-workbuddy-device-gear-off" : ""}`,
 				"aria-disabled": deviceGearBlocked ? true : void 0,
@@ -8549,6 +8549,14 @@ ${u} ${p}-pool .sw input:checked+.sw-track::after{transform:translateX(16px)}
  * is a seasonal campaign, so the row keeps its honest wrap instead. */
 .dsm-workbuddy-pool-credits{grid-area:credits;display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:0 6px;min-width:0;justify-self:end;text-align:right;font-variant-numeric:tabular-nums}
 .dsm-workbuddy-pool-credits b{color:var(--dsw-alias-label-primary,#e6e6e6);font-weight:600}
+/* THE PENDING CHECK-IN HINT, INSIDE THE CREDITS CELL AND BEFORE THE FIGURE.
+   It used to be the check-in cell's text on line two. Once 5.40.0 inserted the
+   validity column between check-in and credits, that cell ended a whole column
+   away from the number, so the user saw 「未签到」 floating mid-row. Keeping the
+   hint in the credits flex row puts it right before the figure; the pending
+   copy shares the check-in cell's quiet 12px / 17px weight, and it never wraps
+   away from the number it qualifies. */
+.dsm-workbuddy-pool-not-checked{font-size:12px;line-height:17px;color:var(--dsw-alias-label-tertiary,#999);white-space:nowrap}
 /* CREDENTIAL VALIDITY — its own grid cell spanning both lines, so the block is
    a column of its own between the identity/probe stack and the credits. Two
    lines, matching the row: the count + date + bar, then when it was issued.
@@ -8581,7 +8589,9 @@ ${u} ${p}-pool .sw input:checked+.sw-track::after{transform:translateX(16px)}
 /* All three day-state stamps (已签到/已兑换/已点亮) sit together beside the
    credits. Smaller than the row text (11px) and quiet-success green — they are
    confirmations, not the facts the row is about. The group wraps on narrow cards
-   rather than pushing the credits figure off the right edge. */
+   rather than pushing the credits figure off the right edge. The pending
+   「未签到」 hint lives in this same cell BEFORE the figure; see the not-checked
+   rule above. */
 .dsm-workbuddy-pool-daystamps{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;line-height:16px;color:var(--dsw-alias-state-success-primary,#22a06b)}
 .dsm-workbuddy-pool-daystamp{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:rgba(34,160,107,.14);cursor:help}
 .dsm-workbuddy-pool-soon{font-size:11px;line-height:16px;color:var(--dsw-alias-state-warn-primary,#f59e0b)}
@@ -8759,8 +8769,10 @@ ${u} ${p}-pool .sw input:checked+.sw-track::after{transform:translateX(16px)}
 .dsm-workbuddy-pool-check input{margin:0;cursor:pointer;accent-color:var(--dsw-alias-brand-primary,#5686fe)}
 .dsm-workbuddy-pool-check input:disabled{cursor:default;opacity:.5}
 .dsm-workbuddy-pool-checked{color:var(--dsw-alias-state-success-primary,#22a06b)}
-/* Line two, middle: the daily claim. Its own AREA so that a region WITHOUT it
-   leaves that slot empty instead of sliding the actions one track left.
+/* Line two, middle: only the unread dash and the enterprise label now (the
+   done stamps and the pending 「未签到」 hint live in the credits cell). Its own
+   AREA so that a region WITHOUT it leaves that slot empty instead of sliding
+   the actions one track left.
  *
  * BASELINE-aligned, not centred: line two is two lines tall (verdict above,
  * provenance below), and a centred cell floats between them — measured, 「已签到」
