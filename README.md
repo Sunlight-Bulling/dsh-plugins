@@ -40,13 +40,13 @@ node scripts/build-index.mjs --check   # 确认 index.json 不是旧的（CI/提
 - **升级插件**：更新目录内容与 `package.json` 版本，必要时更新 `scripts/index-publish-times.json`，重新生成索引。
 - **git 源插件**：必须先提交插件目录再生成索引，否则脚本会拒绝（固定 commit 里读不到改动）。
 
-## 已收录插件（2026-12-17，适配 DSH 0.3.0-rc.2，`dsh-ops` 已适配 0.3.0-rc.3）
+## 已收录插件（2026-12-18，适配 DSH 0.3.0-rc.2，`dsh-ops` 已适配 0.3.0-rc.3）
 
-以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配（`dsh-ops` 额外适配到 0.3.0-rc.3）。共收录 **25 个插件**：desktop profile 16 个、web profile 9 个。
+以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配（`dsh-ops` 额外适配到 0.3.0-rc.3）。共收录 **26 个插件**：desktop profile 17 个、web profile 9 个。
 
 > 表格可按列筛选：**适用范围** 说明插件属于哪个 profile 及其清单声明的 DSH / Node 版本约束；**适配/状态** 标注是官方兼容版本还是本地适配。
 
-### 桌面端（desktop profile，16 个）
+### 桌面端（desktop profile，17 个）
 
 | 插件 | 版本 | 适用范围 | 功能说明 | 适配/状态 |
 | --- | --- | --- | --- | --- |
@@ -57,6 +57,7 @@ node scripts/build-index.mjs --check   # 确认 index.json 不是旧的（CI/提
 | `@michengai/dsh-archive-manager` | 1.8.3 | Desktop；DSH >=0.2.2-rc.1 <0.4.0-0 | 归档、恢复、收藏和永久删除会话，并诊断损坏的会话日志 | 升级到兼容版本 |
 | `@twinsearth/ai-prison-dsh-plugin` | 2.0.6 | Desktop；DSH >=0.2.2-0 <0.4.0-0（本地回移后） | AI Prison 治理套件：10 个治理工具（等级、状态、看门狗、demo、drill、inspect、verify、repair-tail 等）包装 aiprison CLI，并提供 L0–L5 能力矩阵、审计链状态面板与看门狗 | 本地适配：按上游 v2.0.7 提交回移 `engines.dsh` 与 `exec.agent.session` 会话目录解析（npm 尚无 2.0.7） |
 | `dsh-channel-wechat-ilink` | 0.1.42 | Desktop；DSH >=0.2.2-rc.3 <0.4.0 | 把 DSH 接到微信（iLink / ClawBot 通道）：在微信里和本机 Agent 对话，一轮一条完整回答、输入状态与进度提示、图片文件双向收发 | 升级到兼容版本 |
+| `dsh-claude-preset` | 1.0.4 | Desktop；Node >=20；官方称兼容 DSH 0.2.2 与 0.3.0（含 rc.3） | Claude Code 智能体预设：把 Claude Code 的系统提示词、11 项核心工具描述（`pwsh`/`bash` 为原生描述追加合并，`glob`/`grep` 保持原生）、Plan Mode 规划结构与 9 段式上下文压缩接入 DSH，同时保留 DSH 原生沙箱策略、扩展工具与运行时上下文；可选关闭或切换压缩模式 | 官方兼容版本（npm 发布，与上游 1.0.4 逐字节一致） |
 | `dsh-clean-cdisk` | 1.1.0 | Desktop；DSH >=0.3.0-rc.1 <0.4.0-0 | C 盘容量与垃圾文件监控：侧栏「C 盘清理」面板手动刷新扫描，按安全度分三档；删除前由当前模型逐条复核，只删模型放行项并写删除日志 | 本地插件（link）；本地适配：模型复核请求改用 `RequestUserInput` 形状、识别 `aborted` 终止原因 |
 | `dsh-connect-trae` | 4.19.21 | Desktop；Node ^22.19 或 >=24 | 把本机登录的 Trae 模型接入 DSH：国内版与国际版双供应商并行，提供用量/积分概览与每日签到领取 | 官方兼容版本 |
 | `dsh-connect-workbuddy` | 5.40.0 | Desktop；DSH >=0.1.7-rc.1 <0.4.0-0 | 把本机登录的 WorkBuddy 模型（国内版与国际版）接入 DSH：逐模型积分倍率、图片输入开关、多账号切换与账号池自动换号、每日签到、输入框胶囊积分读数 | 官方兼容版本 |

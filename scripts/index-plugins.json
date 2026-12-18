@@ -112,6 +112,20 @@
       }
     },
     {
+      "dir": "dsh-claude-preset",
+      "category": "desktop",
+      "source": "npm",
+      "labels": [],
+      "title": {
+        "zh": "Claude Code 预设",
+        "en": "Claude Code preset"
+      },
+      "description": {
+        "zh": "Claude Code 智能体预设：将 Claude Code 的系统提示词、11 项核心工具描述、Plan Mode 规划结构与 9 段式上下文压缩接入 DSH，同时保留原生沙箱策略与扩展工具。",
+        "en": "Claude Code agent preset: brings Claude Code's system prompt, 11 core tool descriptions, Plan Mode guidance and 9-section compaction to DSH while keeping native sandboxing and extension tools."
+      }
+    },
+    {
       "dir": "dsh-clean-cdisk",
       "category": "desktop",
       "source": "git",
