@@ -91,7 +91,7 @@ node scripts/build-index.mjs --check   # 确认 index.json 不是旧的（CI/提
   - `dsh-clean-cdisk@1.1.0`：一次性模型复核请求改用 0.3 的 `RequestUserInput` 形状（`{ role, content }`，不带持久化消息的 `id`/`source`），识别 `aborted` 终止原因并保持失败不删除；声明 `engines.dsh: ">=0.3.0-rc.1 <0.4.0-0"`。
   - `dsh-ops@0.5.8`：`engines.dsh` 与 `peerDependencies["@deepseek-ai/dsh"]` 追加 `0.3.0-rc.3`（精确白名单仍拒绝 0.3.0 正式版及以后）；与上游开放 PR #1244 的做法一致，未改 `lib/` 源码。安装时需在插件目录补 `semver@7.8.6`（`link:` 安装不会自动装依赖）。
   - `dsh-routing-suite@0.1.2`：0.3.0-rc.2 的 Session 已移除 `events`，改为兼容读取 `snapshotEvents()`，避免自动路由静默失效。
-- **升级到官方兼容版本（其余 21 个）**：见上表「适配/状态」列。
+- **其余 22 个**：官方原样收录 9 个（含 `dsh-purge-community`），升级到兼容或最新版本 13 个；逐项见上表「适配/状态」列。
 - **说明**
   - `dsh-clean-cdisk` 为本地插件（原以 `link:` 安装），其余为 npm 发布的插件源码；目录名与包名一致（含 `@scope/` 作用域目录），方便按插件定位。
   - `dsh-purge-community` 上游以 GitHub Release tarball 分发（`dsh.install.preferred: tarball`），npm 上只有占位的 `0.0.0-stage`，因此本仓库以 git 源固定提交提供安装；目录为上游 1.8.13 发行内容，未做改动。
