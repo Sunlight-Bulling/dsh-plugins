@@ -353,6 +353,23 @@
       }
     },
     {
+      "dir": "dsh-purge-community",
+      "category": "desktop",
+      "source": "git",
+      "labels": [
+        "local"
+      ],
+      "title": {
+        "zh": "提示词与规则管理",
+        "en": "Prompt and rules manager"
+      },
+      "description": {
+        "zh": "DSH 附加组件：提供状态自检、提示词与规则管理、本机备份与回滚。",
+        "en": "DSH add-on for status self-checks, prompt and rule management, and local backup and rollback."
+      },
+      "note": "上游以 GitHub Release tarball 分发，未发布到 npm，只能从本仓库安装。"
+    },
+    {
       "dir": "dsh-routing-suite",
       "category": "web",
       "source": "git",

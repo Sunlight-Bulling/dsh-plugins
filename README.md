@@ -40,18 +40,18 @@ node scripts/build-index.mjs --check   # 确认 index.json 不是旧的（CI/提
 - **升级插件**：更新目录内容与 `package.json` 版本，必要时更新 `scripts/index-publish-times.json`，重新生成索引。
 - **git 源插件**：必须先提交插件目录再生成索引，否则脚本会拒绝（固定 commit 里读不到改动）。
 
-## 已收录插件（2026-12-18，适配 DSH 0.3.0-rc.2，`dsh-ops` 已适配 0.3.0-rc.3）
+## 已收录插件（2026-12-18，适配 DSH 0.3.0-rc.3）
 
-以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.2 的本地适配（`dsh-ops` 额外适配到 0.3.0-rc.3）。共收录 **26 个插件**：desktop profile 17 个、web profile 9 个。
+以下目录为当前 DSH Desktop / Web profile 使用的插件源码（已排除 node_modules、.git 与运行期生成的私有文件），并包含针对 DSH 0.3.0-rc.3 的本地适配。共收录 **27 个插件**：desktop profile 18 个、web profile 9 个。
 
 > 表格可按列筛选：**适用范围** 说明插件属于哪个 profile 及其清单声明的 DSH / Node 版本约束；**适配/状态** 标注是官方兼容版本还是本地适配。
 
-### 桌面端（desktop profile，17 个）
+### 桌面端（desktop profile，18 个）
 
 | 插件 | 版本 | 适用范围 | 功能说明 | 适配/状态 |
 | --- | --- | --- | --- | --- |
-| `@deepseek-ai/dsh-feishu` | 0.3.0-rc.2 | Desktop；官方包，随 0.3.0-rc.2 | 飞书插件：内置官方 lark-cli 及其技能包，在插件页完成账号连接，覆盖文档与知识库、多维表格、消息与群聊、日历、任务、审批等 | 官方版本 |
-| `@deepseek-ai/dsh-wecom` | 0.3.0-rc.2 | Desktop；官方包，随 0.3.0-rc.2 | 企业微信插件：内置官方 wecom-cli 及其技能，在插件页完成授权，覆盖通讯录、消息、日程与在线会议、待办、邮件、微盘与文档 | 官方版本 |
+| `@deepseek-ai/dsh-feishu` | 0.3.0-rc.3 | Desktop；官方包，随 0.3.0-rc.3 | 飞书插件：内置官方 lark-cli 及其技能包，在插件页完成账号连接，覆盖文档与知识库、多维表格、消息与群聊、日历、任务、审批等 | 官方版本 |
+| `@deepseek-ai/dsh-wecom` | 0.3.0-rc.3 | Desktop；官方包，随 0.3.0-rc.3 | 企业微信插件：内置官方 wecom-cli 及其技能，在插件页完成授权，覆盖通讯录、消息、日程与在线会议、待办、邮件、微盘与文档 | 官方版本 |
 | `@deepseek-ai/dsh-subagent-codex` | 0.3.0-rc.2 | Desktop；官方包，随 0.3.0-rc.2 | 基于官方 Codex app-server 协议的一次性 Codex 子代理提供方，用于把任务委派给 Codex | 官方版本 |
 | `@dmh2002/dsh-connect-qoder` | 1.27.1 | Desktop；DSH 0.3.0-rc.1–0.3.x（本地适配后） | 把 Qoder（通义灵码国内版/国际版）接入 DSH 作为模型供应商：PAT 多账号池、每日签到、积分读数与模型管理 | 本地适配：peer 放宽至 `>=0.3.0-rc.1 <0.4.0-0`，移除已删除的 `dsh-client-ui-settings-plugins` 引用 |
 | `@michengai/dsh-archive-manager` | 1.8.3 | Desktop；DSH >=0.2.2-rc.1 <0.4.0-0 | 归档、恢复、收藏和永久删除会话，并诊断损坏的会话日志 | 升级到兼容版本 |
@@ -60,10 +60,11 @@ node scripts/build-index.mjs --check   # 确认 index.json 不是旧的（CI/提
 | `dsh-claude-preset` | 1.0.4 | Desktop；Node >=20；官方称兼容 DSH 0.2.2 与 0.3.0（含 rc.3） | Claude Code 智能体预设：把 Claude Code 的系统提示词、11 项核心工具描述（`pwsh`/`bash` 为原生描述追加合并，`glob`/`grep` 保持原生）、Plan Mode 规划结构与 9 段式上下文压缩接入 DSH，同时保留 DSH 原生沙箱策略、扩展工具与运行时上下文；可选关闭或切换压缩模式 | 官方兼容版本（npm 发布，与上游 1.0.4 逐字节一致） |
 | `dsh-clean-cdisk` | 1.1.0 | Desktop；DSH >=0.3.0-rc.1 <0.4.0-0 | C 盘容量与垃圾文件监控：侧栏「C 盘清理」面板手动刷新扫描，按安全度分三档；删除前由当前模型逐条复核，只删模型放行项并写删除日志 | 本地插件（link）；本地适配：模型复核请求改用 `RequestUserInput` 形状、识别 `aborted` 终止原因 |
 | `dsh-connect-trae` | 4.19.21 | Desktop；Node ^22.19 或 >=24 | 把本机登录的 Trae 模型接入 DSH：国内版与国际版双供应商并行，提供用量/积分概览与每日签到领取 | 官方兼容版本 |
-| `dsh-connect-workbuddy` | 5.40.0 | Desktop；DSH >=0.1.7-rc.1 <0.4.0-0 | 把本机登录的 WorkBuddy 模型（国内版与国际版）接入 DSH：逐模型积分倍率、图片输入开关、多账号切换与账号池自动换号、每日签到、输入框胶囊积分读数 | 官方兼容版本 |
+| `dsh-connect-workbuddy` | 5.40.1 | Desktop；DSH >=0.1.7-rc.1 <0.4.0-0 | 把本机登录的 WorkBuddy 模型（国内版与国际版）接入 DSH：逐模型积分倍率、图片输入开关、多账号切换与账号池自动换号、每日签到、输入框胶囊积分读数；5.40.1 修复同 turn 跨 step 的 reasoning 丢失 | 官方兼容版本 |
 | `dsh-free-search` | 1.2.2 | Desktop；DSH >=0.2.1-rc.2 <0.4.0-0 | 免费多引擎网页搜索 provider：内置 46 个引擎（Bing、DuckDuckGo、SearXNG、Exa、Tavily、Firecrawl、Brave 等，多数免 key），注册进 `ctx.web` 供 `web_search` 使用，支持网页设置页切换引擎与一键测试 | 升级到兼容版本；desktop profile 中当前为禁用状态（`disabled: true`） |
 | `dsh-mobile-plugin` | 0.5.191 | Desktop；DSH >=0.2.0-0 或 ^0.3.0-0 | DSH 移动端配套（desktop profile 构建）：提供 Mobile API（`/api/mobile/v1`）与中继客户端，让手机 App 连接桌面端 DSH | 插件自身自动更新器升至 0.5.191 |
 | `dsh-ops` | 0.5.8 | Desktop；仅 DSH 0.3.0-alpha.1 / rc.1 / rc.2 / rc.3；Node ^24.22.3 | 原生文件与 PTC 工具（Windows x64、Linux x64、macOS arm64/x64），Windows 可选 Bash 载荷与宿主 PowerShell 集成 | 本地适配：`engines.dsh` 与 DSH peer 追加 `0.3.0-rc.3`（与上游 PR #1244 一致，未改源码） |
+| `dsh-purge-community` | 1.8.13 | Desktop / Web；DSH >=0.2.1-rc.1 <0.4.0-0；Node >=18 | 提示词与规则管理套件：状态自检、提示词与规则分组管理、按 profile 注入与开关、本机备份与回滚，附 redteam / unrestricted 预设与技能 | 官方版本（上游以 GitHub Release tarball 分发，未发布到 npm） |
 | `dsh-skydive` | 0.2.0 | Desktop；Node >=22；已验证 DSH 0.3.0-rc.2 | 为 DSH 增加 `cua_flow` 工具与 `cua-flow` 技能：对已授权的单个窗口执行窗口级流式电脑操作，本地解析常用指令，也可让模型逐行输出指令并读回状态提前结束；附可选 macOS 语音面板 | 官方兼容版本 |
 | `dsh-windows-mcp` | 0.2.23 | Desktop；Windows；Node >=22 | 通过官方 MCP 客户端桥把 CursorTouch/Windows-MCP 接入 DSH，提供 Windows 桌面自动化：截图、UI 自动化、输入、剪贴板、进程、注册表等 | 升级到兼容版本 |
 | `dshmarket` | 1.88.3 | Desktop；清单未声明版本约束 | DSH 内的可视化插件市场：浏览、搜索、一键安装社区插件，支持宿主兼容性提示、分组管理与备份/回滚 | 官方兼容版本（已更新至 1.88.3） |
@@ -90,9 +91,10 @@ node scripts/build-index.mjs --check   # 确认 index.json 不是旧的（CI/提
   - `dsh-clean-cdisk@1.1.0`：一次性模型复核请求改用 0.3 的 `RequestUserInput` 形状（`{ role, content }`，不带持久化消息的 `id`/`source`），识别 `aborted` 终止原因并保持失败不删除；声明 `engines.dsh: ">=0.3.0-rc.1 <0.4.0-0"`。
   - `dsh-ops@0.5.8`：`engines.dsh` 与 `peerDependencies["@deepseek-ai/dsh"]` 追加 `0.3.0-rc.3`（精确白名单仍拒绝 0.3.0 正式版及以后）；与上游开放 PR #1244 的做法一致，未改 `lib/` 源码。安装时需在插件目录补 `semver@7.8.6`（`link:` 安装不会自动装依赖）。
   - `dsh-routing-suite@0.1.2`：0.3.0-rc.2 的 Session 已移除 `events`，改为兼容读取 `snapshotEvents()`，避免自动路由静默失效。
-- **升级到官方兼容版本（其余 20 个）**：见上表「适配/状态」列。
+- **升级到官方兼容版本（其余 21 个）**：见上表「适配/状态」列。
 - **说明**
   - `dsh-clean-cdisk` 为本地插件（原以 `link:` 安装），其余为 npm 发布的插件源码；目录名与包名一致（含 `@scope/` 作用域目录），方便按插件定位。
+  - `dsh-purge-community` 上游以 GitHub Release tarball 分发（`dsh.install.preferred: tarball`），npm 上只有占位的 `0.0.0-stage`，因此本仓库以 git 源固定提交提供安装；目录为上游 1.8.13 发行内容，未做改动。
   - Web 端插件仅适用于 `web` profile，不会在 `desktop` profile 中加载；desktop 的 `cordis.patch.yml` 已无相关残留覆盖。
   - `@liustack/modsearch/dist/main.js` 被根 `.gitignore` 的 `dist` 规则忽略，但运行时由 `dsh/index.js` 以 `../dist/main.js` 直接启动，本仓库已强制纳入；克隆后请确认该文件存在。
   - 仓库不含任何 `node_modules`、嵌套 `.git` 或运行期私有文件（如 ai-prison 的 `.install-token`）。

@@ -57,8 +57,8 @@
       },
       "versions": [
         {
-          "version": "0.3.0-rc.2",
-          "publishTimestamp": 1797238517,
+          "version": "0.3.0-rc.3",
+          "publishTimestamp": 1797410910,
           "source": {
             "type": "npm"
           }
@@ -88,8 +88,8 @@
       },
       "versions": [
         {
-          "version": "0.3.0-rc.2",
-          "publishTimestamp": 1797238674,
+          "version": "0.3.0-rc.3",
+          "publishTimestamp": 1797411050,
           "source": {
             "type": "npm"
           }
@@ -378,8 +378,8 @@
       },
       "versions": [
         {
-          "version": "5.40.0",
-          "publishTimestamp": 1797264112,
+          "version": "5.40.1",
+          "publishTimestamp": 1797324763,
           "source": {
             "type": "npm"
           },
@@ -770,6 +770,41 @@
       "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzYiIGhlaWdodD0iMzYiIHZpZXdCb3g9IjAgMCAzNiAzNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB4PSI2LjUiIHk9IjkiIHdpZHRoPSIyMyIgaGVpZ2h0PSIxOCIgcng9IjIuNSIgZmlsbD0idXJsKCNhKSIgLz4KICA8cmVjdCB4PSIyMS41IiB5PSI5IiB3aWR0aD0iOCIgaGVpZ2h0PSIxOCIgcng9IjIuNSIgZmlsbD0idXJsKCNiKSIgLz4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDE9IjYuNSIgeTE9IjkiIHgyPSIyOS41IiB5Mj0iMjciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzY5QjlGRiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzI0REUyIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9IjI1LjUiIHkxPSI5IiB4Mj0iMjUuNSIgeTI9IjI3IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiM0NUU3QTQiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA1OTA5RCIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgo8L3N2Zz4K",
       "repository": {
         "url": "https://github.com/omdsh-dev/DSH-better-sidebar"
+      }
+    },
+    {
+      "name": "dsh-purge-community",
+      "title": {
+        "zh": "提示词与规则管理",
+        "en": "Prompt and rules manager"
+      },
+      "description": {
+        "zh": "DSH 附加组件：提供状态自检、提示词与规则管理、本机备份与回滚。",
+        "en": "DSH add-on for status self-checks, prompt and rule management, and local backup and rollback."
+      },
+      "versions": [
+        {
+          "version": "1.8.13",
+          "publishTimestamp": 1797569757,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Sunlight-Bulling/dsh-plugins",
+            "commit": "4da2a77b9e4b02d9829c3f80d60dde617d179e5b",
+            "path": "dsh-purge-community"
+          }
+        }
+      ],
+      "metadata": {
+        "category": "desktop",
+        "labels": [
+          "local"
+        ]
+      },
+      "icon": "https://raw.githubusercontent.com/Sunlight-Bulling/dsh-plugins/main/dsh-purge-community/icon.png",
+      "author": "kingcharleslzy-ai",
+      "homepage": "https://github.com/kingcharleslzy-ai/dsh-purge#readme",
+      "repository": {
+        "url": "https://github.com/kingcharleslzy-ai/dsh-purge"
       }
     },
     {
